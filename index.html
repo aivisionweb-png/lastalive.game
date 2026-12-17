@@ -110,7 +110,7 @@ function setOrigin(lat,lon,height=0){
  enuMatrix=C.Transforms.eastNorthUpToFixedFrame(origin);
  const conv=[1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1];
  viewConvert=C.Matrix4.fromArray(conv);
- player.east=0;player.north=0;player.speed=0;player.heading=0;
+ player.east=0;player.north=0;player.speed=0;player.heading=0;mission=null;markerGroup.visible=false;$('mission').classList.remove('show');
 }
 function localToEcef(east,north,up=0){
  return C.Matrix4.multiplyByPoint(enuMatrix,new C.Cartesian3(east,north,up),new C.Cartesian3());
