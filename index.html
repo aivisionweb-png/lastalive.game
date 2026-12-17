@@ -71,44 +71,44 @@ async function fetchOSM(lat,lon){const south=lat-.0045,north=lat+.0045,west=lon-
 function tileXY(lat,lon,z){const n=2**z,x=(lon+180)/360*n,latRad=lat*Math.PI/180,y=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n;return {x,y}}
 function metersPerPixel(lat,z){return 156543.03392*Math.cos(lat*Math.PI/180)/(2**z)}
 async function loadRealMapTiles(lat,lon){
- const zoom=17,size=256,count=4,center=tileXY(lat,lon,zoom),cx=Math.floor(center.x),cy=Math.floor(center.y),startX=cx-Math.floor(count/2),startY=cy-Math.floor(count/2);
- const canvas=document.createElement('canvas');canvas.width=canvas.height=count*size;const ctx=canvas.getContext('2d');ctx.fillStyle='#e7e2d8';ctx.fillRect(0,0,canvas.width,canvas.height);
- const jobs=[];
+ const zoom=17,size=256,count=4,center=tileXY(lat,lon,zoom),cx=Math.floor(center.x),cy=Math.floor(center.y),startX=cx-1,startY=cy-1;
+ const mpp=metersPerPixel(lat,zoom),tileMeters=size*mpp,jobs=[];
  for(let ty=0;ty<count;ty++)for(let tx=0;tx<count;tx++){
   const x=startX+tx,y=startY+ty;
-  jobs.push(new Promise(resolve=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{ctx.drawImage(img,tx*size,ty*size,size,size);resolve(true)};img.onerror=()=>resolve(false);img.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png'}));
+  jobs.push(new Promise(resolve=>{
+   const img=new Image();img.crossOrigin='anonymous';
+   img.onload=()=>{try{
+    const texture=new THREE.Texture(img);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();texture.needsUpdate=true;
+    const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false,side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(tileMeters,tileMeters),material);mesh.rotation.x=-Math.PI/2;
+    mesh.position.set((x+.5-center.x)*tileMeters,-.12,(center.y-(y+.5))*tileMeters);world.add(mesh);resolve(true);
+   }catch(err){console.error(err);resolve(false)}};
+   img.onerror=()=>resolve(false);img.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png';
+  }));
  }
- const loaded=await Promise.all(jobs);if(loaded.filter(Boolean).length<8)throw new Error('Only '+loaded.filter(Boolean).length+'/16 map tiles loaded. Check internet or retry.');
- const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
- const mpp=metersPerPixel(lat,zoom),worldSize=count*size*mpp,centerPx=(center.x-startX)*size,centerPy=(center.y-startY)*size;
- const geo=new THREE.PlaneGeometry(worldSize,worldSize),matMap=new THREE.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false,side:THREE.DoubleSide});
- tex.needsUpdate=true;const plane=new THREE.Mesh(geo,matMap);plane.rotation.x=-Math.PI/2;plane.position.set((worldSize/2-centerPx)*mpp,-.12,(centerPy-worldSize/2)*mpp);plane.receiveShadow=false;world.add(plane);
- return {tiles:loaded.filter(Boolean).length,zoom,mpp};
+ const loaded=await Promise.all(jobs),n=loaded.filter(Boolean).length;
+ if(n<8)throw new Error('Only '+n+'/16 real map tiles loaded. Check internet or tile access.');
+ return {tiles:n,zoom,mpp};
 }
 async function loadWorld(lat,lon,label){
  origin={lat,lon,label};worldScale.cos=Math.cos(lat*Math.PI/180);
  clearWorld();player.x=0;player.z=0;player.heading=0;player.speed=0;player.steer=0;mission=null;routePoints=[];routeIndex=0;routeProgress=0;$('mission').classList.remove('show');
  scooter.position.set(0,0,0);scooter.rotation.set(0,0,0);started=true;$('welcome').style.display='none';$('locationSearch').value=label;
- $('state').textContent='LOADING REAL STREET MAP…';camera.position.set(0,7,13);camera.lookAt(0,0,0);
+ $('state').textContent='LOADING REAL STREET TILES…';camera.position.set(0,7,13);camera.lookAt(0,0,0);
  try{
-  const [tileResult,elements]=await Promise.all([loadRealMapTiles(lat,lon),fetchOSM(lat,lon)]);
-  let roads=0,buildings=0,trees=0;
-  for(const el of elements){
-   if(el.type==='way'&&el.tags?.highway&&el.geometry){
-    const kind=el.tags.highway;
-    const width=Number(el.tags.width)||(['primary','secondary','tertiary','trunk'].includes(kind)?9:['residential','unclassified','service'].includes(kind)?5.5:3.4);
-    addRoad(el.geometry.map(p=>[p.lon,p.lat]),width,['primary','secondary','tertiary','trunk'].includes(kind)?'major':'local');roads++;
-   }else if(el.type==='way'&&el.tags?.building&&el.geometry){
-    addBuilding(el.geometry.map(p=>[p.lon,p.lat]),el.tags);buildings++;
-   }else if(el.type==='node'&&el.tags?.natural==='tree'){addTree(el.lat,el.lon);trees++}
-  }
-  $('state').textContent=label.toUpperCase()+' · REAL 3D MAP';
-  toast('REAL MAP · '+tileResult.tiles+'/16 TILES · '+roads+' ROADS · '+buildings+' BUILDINGS');
- }catch(e){
-  console.error('Map loading:',e);
-  $('state').textContent='MAP LOAD ERROR · RETRY SEARCH';
-  toast(e.message||'Real map could not load');throw e;
- }
+  const tileResult=await loadRealMapTiles(lat,lon);
+  $('state').textContent=label.toUpperCase()+' · REAL OSM STREET MAP';
+  toast('REAL MAP LOADED · '+tileResult.tiles+'/16 TILES · © OPENSTREETMAP');
+  fetchOSM(lat,lon).then(elements=>{
+   let roads=0,buildings=0,trees=0;
+   for(const el of elements){
+    if(el.type==='way'&&el.tags?.highway&&el.geometry){const kind=el.tags.highway,width=Number(el.tags.width)||(['primary','secondary','tertiary','trunk'].includes(kind)?9:['residential','unclassified','service'].includes(kind)?5.5:3.4);addRoad(el.geometry.map(p=>[p.lon,p.lat]),width,['primary','secondary','tertiary','trunk'].includes(kind)?'major':'local');roads++}
+    else if(el.type==='way'&&el.tags?.building&&el.geometry){addBuilding(el.geometry.map(p=>[p.lon,p.lat]),el.tags);buildings++}
+    else if(el.type==='node'&&el.tags?.natural==='tree'){addTree(el.lat,el.lon);trees++}
+   }
+   if(roads||buildings||trees)toast('3D DETAILS ADDED · '+roads+' ROADS · '+buildings+' BUILDINGS');
+  }).catch(err=>console.warn('Optional OSM 3D details unavailable:',err));
+ }catch(e){console.error('Real map tiles failed:',e);$('state').textContent='REAL MAP UNAVAILABLE · RETRY';toast(e.message||'Could not load real street map');throw e}
 }
 function bearing(a,b){const r=x=>x*Math.PI/180,la1=r(a.lat),la2=r(b.lat),dl=r(b.lon-a.lon);return Math.atan2(Math.sin(dl)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl))}
 function dist(a,b){const [x,z]=project(a.lat,a.lon),[u,v]=project(b.lat,b.lon);return Math.hypot(u-x,v-z)}
