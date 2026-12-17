@@ -2,129 +2,250 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#10100d"><meta name="description" content="Gali Gali — ride, roam and deliver through a living Indian bazaar.">
-<title>GALI GALI — Bazaar Ride</title>
+<meta name="theme-color" content="#11130f"><meta name="description" content="GALI GALI World Mode — ride real-world cities in a 3D scooter game.">
+<title>GALI GALI — World Mode</title>
+<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Widgets/widgets.css">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
-:root{--ink:#f5efdF;--muted:#b9b09b;--orange:#ff713b;--lime:#d8f36a;--panel:#171812eF;--line:#ffffff24}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171812;color:var(--ink);font-family:'Space Grotesk',sans-serif;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
-#grain{position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
-.top{position:fixed;z-index:2;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand{font-weight:800;font-size:22px;letter-spacing:-1.2px}.brand span{color:var(--orange)}.sub{font:9px 'DM Mono';letter-spacing:2px;color:#e4c9a0;margin-top:3px}.pills{display:flex;gap:8px}.pill{background:#191b15dd;border:1px solid var(--line);padding:9px 13px;min-width:84px;backdrop-filter:blur(12px)}.pill small{display:block;color:#bcb59f;font:8px 'DM Mono';letter-spacing:1.5px}.pill b{font-size:17px}
-#mission{position:fixed;z-index:2;top:90px;left:20px;width:min(260px,55vw);padding:12px 14px;background:#171812d9;border:1px solid var(--line);backdrop-filter:blur(10px);display:none}#mission.show{display:block}.eyebrow{font:9px 'DM Mono';letter-spacing:2px;color:var(--lime)}#mission strong{display:block;margin-top:5px;font-size:14px}#mission p{margin:4px 0 0;color:#c9c0aa;font-size:11px;line-height:1.4}
-.hudbottom{position:fixed;z-index:2;left:20px;right:20px;bottom:18px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.speed{font-weight:800;font-size:clamp(42px,7vw,70px);line-height:.8;letter-spacing:-4px}.speed small{font:10px 'DM Mono';letter-spacing:2px;color:#d2c6a9}.state{font:10px 'DM Mono';color:#c8bda5;letter-spacing:1px;margin-top:9px}.rightHud{display:flex;gap:10px;align-items:end}.map{width:105px;height:105px;background:#151a13e8;border:1px solid #ffffff40}.hudbtn{pointer-events:auto;border:1px solid #ffffff55;background:#171812df;color:var(--ink);padding:11px 13px;font:10px 'DM Mono';letter-spacing:1px}
-#prompt{position:fixed;z-index:3;left:50%;bottom:145px;transform:translateX(-50%);padding:10px 16px;background:#171812eF;border:1px solid #ffffff40;font:11px 'DM Mono';letter-spacing:1px;display:none;white-space:nowrap}#prompt.show{display:block}
-.overlay{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(110deg,#171812ee,#171812a8),radial-gradient(ellipse at 70% 70%,#a24b25aa,transparent 60%)}.panel{width:min(560px,100%);padding:clamp(22px,5vw,38px);background:#171812f5;border:1px solid #ffffff35;box-shadow:0 24px 90px #0008;position:relative;overflow:hidden}.panel:after{content:'गली';position:absolute;right:10px;bottom:-35px;font-size:150px;font-weight:800;color:#ffffff08;pointer-events:none}.kicker{font:10px 'DM Mono';letter-spacing:3px;color:var(--lime)}h1{font-size:clamp(58px,12vw,94px);line-height:.8;letter-spacing:-7px;margin:22px 0 12px;font-weight:800}h1 em{font-style:normal;color:var(--orange)}.introcopy{max-width:390px;color:#c7bea9;font-size:13px;line-height:1.6}.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:22px}.mode{background:#25271e;border:1px solid #ffffff24;color:var(--ink);padding:13px;text-align:left;cursor:pointer}.mode:hover,.mode.active{border-color:var(--lime);background:#303526}.mode b{display:block;font-size:13px}.mode small{display:block;margin-top:4px;color:#c1b99f;font:9px 'DM Mono';line-height:1.5}.start{width:100%;border:0;background:var(--orange);color:#1c1710;font-weight:800;letter-spacing:2px;padding:16px;margin-top:12px;cursor:pointer}.help{margin-top:16px;color:#a9a18e;font:9px 'DM Mono';line-height:1.9}.hidden{display:none!important}
-#dialog{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100vw - 30px));padding:22px;background:#171812f5;border:1px solid #ffffff40;display:none}#dialog.show{display:block}#dialog h2{margin:7px 0;font-size:24px}#dialog p{color:#c5bba4;font-size:13px;line-height:1.5}#dialog button{background:var(--lime);border:0;padding:11px 18px;font-weight:800;margin-top:8px}
-#touch{display:none;position:fixed;z-index:4;inset:0;pointer-events:none}.pad{position:absolute;bottom:24px;width:66px;height:66px;border-radius:50%;background:#171812c9;border:1px solid #ffffff66;color:white;pointer-events:auto;font:10px 'DM Mono';touch-action:none}.pad.left{left:18px}.pad.right{left:92px}.pad.gas{right:18px;width:78px;height:78px}.pad.brake{right:105px}.pad.horn{right:18px;bottom:115px}.pad.action{right:105px;bottom:105px;width:66px;height:66px}
-@media(max-width:700px){.top{top:10px;left:10px;right:10px}.brand{font-size:18px}.pill{min-width:64px;padding:7px 9px}.pill b{font-size:14px}.hudbottom{left:12px;right:12px;bottom:12px}.map{width:76px;height:76px}.hudbtn{padding:9px;font-size:8px}.speed{font-size:48px}#touch{display:block}#mission{top:74px;left:10px;padding:9px;width:190px}#prompt{bottom:145px;font-size:9px}.help{font-size:8px}}
+:root{--paper:#f4eedc;--muted:#b8b09e;--orange:#ff713b;--lime:#d8f36a;--panel:#171912ed;--line:#ffffff30}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11130f;color:var(--paper);font-family:'Space Grotesk',sans-serif;touch-action:none}
+#cesiumContainer{position:fixed;inset:0;z-index:0}#gameCanvas{position:fixed;inset:0;z-index:1;pointer-events:none}
+.cesium-viewer-bottom{left:12px!important;right:auto!important;bottom:7px!important}.cesium-widget-credits{background:#11130fbb!important;color:#fff!important;padding:3px 6px!important;border-radius:4px}.cesium-widget-credits a{color:#fff!important}
+.top{position:fixed;z-index:3;top:14px;left:16px;right:16px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.brand{font-size:20px;font-weight:800;letter-spacing:-1px;text-shadow:0 2px 14px #000}.brand span{color:var(--orange)}.sub{font:9px 'DM Mono';letter-spacing:2px;color:#e5d6b8;margin-top:2px;text-shadow:0 2px 8px #000}
+.searchbar{pointer-events:auto;display:flex;gap:6px;width:min(520px,52vw);background:#171912ed;border:1px solid var(--line);padding:6px;backdrop-filter:blur(14px);box-shadow:0 8px 28px #0005}
+.searchbar input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;padding:8px 10px;font:12px 'DM Mono'}.searchbar input::placeholder{color:#a9a18f}
+.uiBtn{border:1px solid #ffffff38;background:#24271e;color:var(--paper);padding:9px 12px;font:10px 'DM Mono';letter-spacing:1px;cursor:pointer}.uiBtn.hot{background:var(--orange);color:#1c1710;border-color:var(--orange);font-weight:700}
+.topRight{pointer-events:auto;display:flex;gap:7px}
+.hud{position:fixed;z-index:3;left:16px;right:16px;bottom:16px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}
+.speed{font-size:clamp(42px,7vw,70px);font-weight:800;letter-spacing:-4px;line-height:.8;text-shadow:0 2px 14px #000}.speed small{font:10px 'DM Mono';letter-spacing:2px;color:#e2d5bc}
+.state{font:9px 'DM Mono';letter-spacing:1.5px;color:#eee1c5;margin-top:10px;text-shadow:0 2px 8px #000}
+.stats{display:flex;gap:7px}.stat{background:#171912e8;border:1px solid var(--line);padding:8px 11px;min-width:82px;backdrop-filter:blur(10px)}.stat small{display:block;font:8px 'DM Mono';color:#b8b09e;letter-spacing:1px}.stat b{font-size:15px}
+#mission{position:fixed;z-index:3;left:16px;top:92px;width:min(260px,55vw);padding:11px 13px;background:#171912e8;border:1px solid var(--line);backdrop-filter:blur(12px);display:none}#mission.show{display:block}.eyebrow{font:9px 'DM Mono';letter-spacing:2px;color:var(--lime)}#mission strong{display:block;font-size:13px;margin-top:5px}#mission p{font-size:10px;line-height:1.45;color:#c7bea9;margin:4px 0 0}
+#toast{position:fixed;z-index:5;left:50%;top:82px;transform:translateX(-50%);background:#171912ed;border:1px solid #ffffff45;padding:10px 15px;font:10px 'DM Mono';letter-spacing:1px;display:none;max-width:90vw;text-align:center}#toast.show{display:block}
+#cameraBtn{pointer-events:auto}
+.overlay{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(115deg,#11130ff0,#11130fae),radial-gradient(ellipse at 72% 75%,#9a4929aa,transparent 55%)}
+.panel{width:min(540px,100%);padding:clamp(22px,5vw,36px);background:#171912f5;border:1px solid #ffffff35;box-shadow:0 25px 100px #0009;max-height:90vh;overflow:auto}
+.kicker{font:10px 'DM Mono';letter-spacing:3px;color:var(--lime)}h1{font-size:clamp(54px,11vw,86px);line-height:.8;letter-spacing:-6px;margin:19px 0 13px}h1 em{font-style:normal;color:var(--orange)}
+.copy{color:#c8bfaa;font-size:13px;line-height:1.6}.fieldLabel{display:block;font:9px 'DM Mono';letter-spacing:1.5px;color:#d9d0bb;margin:15px 0 6px}
+.field{width:100%;padding:13px;background:#0f110d;border:1px solid #ffffff35;color:white;outline:0;font:12px 'DM Mono'}.field:focus{border-color:var(--lime)}
+.primary{width:100%;padding:15px;background:var(--orange);border:0;color:#1d1710;font-weight:800;letter-spacing:1.5px;margin-top:12px;cursor:pointer}
+.secondary{width:100%;padding:12px;background:#282b22;border:1px solid #ffffff2c;color:var(--paper);font:10px 'DM Mono';letter-spacing:1px;margin-top:8px;cursor:pointer}
+.note{font:9px 'DM Mono';line-height:1.7;color:#a9a18e;margin-top:12px}.hidden{display:none!important}
+#settings{position:fixed;z-index:12;inset:0;background:#0009;display:none;place-items:center;padding:15px}#settings.show{display:grid}
+#settings .panel{width:min(490px,100%)}
+#touch{display:none;position:fixed;z-index:4;inset:0;pointer-events:none}
+.pad{position:absolute;bottom:22px;width:62px;height:62px;border-radius:50%;background:#171912d9;border:1px solid #ffffff70;color:white;pointer-events:auto;font:10px 'DM Mono';touch-action:none}
+.pad.left{left:16px}.pad.right{left:84px}.pad.brake{right:94px}.pad.gas{right:16px;width:72px;height:72px}.pad.horn{right:16px;bottom:105px}.pad.action{right:94px;bottom:105px}
+@media(max-width:720px){.top{top:9px;left:9px;right:9px;flex-wrap:wrap}.brand{font-size:17px}.sub{font-size:8px}.searchbar{order:3;width:100%;max-width:none}.topRight{margin-left:auto}.uiBtn{padding:8px;font-size:8px}.hud{left:10px;right:10px;bottom:10px}.stat{min-width:65px;padding:7px}.stat b{font-size:13px}.speed{font-size:47px}#mission{top:105px;left:9px;width:190px;padding:8px}#touch{display:block}#toast{top:110px;font-size:9px}}
 </style>
 </head>
 <body>
-<div id="world"></div><div id="grain"></div>
-<div class="top"><div><div class="brand">GALI <span>GALI</span> <span style="font-size:12px;color:#f4efdf">गली गली</span></div><div class="sub">BAZAAR RIDE · AHMEDABAD EDITION</div></div><div class="pills"><div class="pill"><small>RUPEES</small><b id="money">₹ 120</b></div><div class="pill"><small>DELIVERIES</small><b id="deliveries">0</b></div></div></div>
-<div id="mission"><div class="eyebrow">ACTIVE DELIVERY</div><strong id="missionTitle">Pick up the parcel</strong><p id="missionText">Find the marked stall.</p></div>
-<div class="hudbottom"><div><div class="speed"><span id="speed">00</span><small> KM/H</small></div><div class="state" id="state">SCOOTER · READY</div></div><div class="rightHud"><button class="hudbtn" id="modeBtn">MODE · FREE ROAM</button><canvas class="map" id="map" width="160" height="160"></canvas></div></div>
-<div id="prompt"></div>
-<div id="touch"><button class="pad left" data-hold="left">◀</button><button class="pad right" data-hold="right">▶</button><button class="pad brake" data-hold="brake">BRAKE</button><button class="pad gas" data-hold="gas">GAS</button><button class="pad horn" data-tap="horn">HORN</button><button class="pad action" data-tap="action">ACTION</button></div>
-<div class="overlay" id="menu"><div class="panel"><div class="kicker">NARROW LANES. BIG HORN. FULL MASTI.</div><h1>GALI<br><em>GALI.</em></h1><p class="introcopy">Chai ki khushboo, bazaar ka traffic, aur tera scooter. Explore a lively little Indian market, meet the locals and make every delivery count.</p><div class="modes">
-<button class="mode active" data-mode="roam"><b>Free Roam</b><small>Explore the bazaar at your pace.</small></button>
-<button class="mode" data-mode="rush"><b>Rush · 120 sec</b><small>Deliver fast. Beat the clock.</small></button>
-<button class="mode" data-mode="safe"><b>Safe Ride</b><small>Ride carefully. Three chances.</small></button>
-<button class="mode" data-mode="endless"><b>Endless</b><small>Keep moving. The pace rises.</small></button>
-</div><button class="start" id="play">START YOUR RIDE →</button><div class="help">WASD / ARROWS · DRIVE & STEER　 SPACE · HORN<br>E · TALK / INTERACT　 F · DELIVERY　 X · WALK / RIDE　 R · RESET<br>SHIFT · JOG WHEN WALKING　 ESC · PAUSE</div></div></div>
-<div id="dialog"><div class="kicker" id="dialogTag">BAZAAR LOCAL</div><h2 id="dialogName">Meera</h2><p id="dialogText">Kem cho? Need anything?</p><button id="dialogClose">CHALO →</button></div>
-<div class="overlay hidden" id="results"><div class="panel"><div class="kicker">RIDE COMPLETE</div><h2 id="resultTitle" style="font-size:38px;margin:12px 0">Shabash!</h2><p id="resultText" class="introcopy"></p><button class="start" id="again">RIDE AGAIN →</button></div></div>
+<div id="cesiumContainer"></div><canvas id="gameCanvas"></canvas>
+<div class="top">
+ <div><div class="brand">GALI <span>GALI</span> <span style="font-size:11px;color:#f4eedc">WORLD MODE</span></div><div class="sub">REAL CITIES · REAL STREETS · YOUR RIDE</div></div>
+ <form class="searchbar" id="searchForm"><input id="locationSearch" placeholder="Search any city, area or address…" autocomplete="off"><button class="uiBtn hot" type="submit">GO ↗</button></form>
+ <div class="topRight"><button class="uiBtn" id="cameraBtn">CAM · CHASE</button><button class="uiBtn" id="settingsBtn">KEY ⚙</button></div>
+</div>
+<div id="mission"><div class="eyebrow">DELIVERY RUN</div><strong id="missionTitle">No active delivery</strong><p id="missionText">Press F to create a waypoint mission.</p></div>
+<div id="toast"></div>
+<div class="hud"><div><div class="speed"><span id="speed">00</span><small> KM/H</small></div><div class="state" id="state">WORLD MODE · READY</div></div><div class="stats"><div class="stat"><small>RUPEES</small><b id="money">₹ 120</b></div><div class="stat"><small>DELIVERIES</small><b id="deliveries">0</b></div></div></div>
+<div id="touch"><button class="pad left" data-hold="left">◀</button><button class="pad right" data-hold="right">▶</button><button class="pad brake" data-hold="brake">BRAKE</button><button class="pad gas" data-hold="gas">GAS</button><button class="pad horn" data-tap="horn">HORN</button><button class="pad action" data-tap="mission">JOB</button></div>
+<div class="overlay" id="setup">
+ <div class="panel">
+  <div class="kicker">GALI GALI · WORLD MODE</div><h1>YOUR CITY.<br><em>YOUR RIDE.</em></h1>
+  <p class="copy">Drive a scooter through photorealistic 3D views of real-world cities. Search a place, load the map, then switch between chase and first-person cameras.</p>
+  <label class="fieldLabel" for="apiKey">GOOGLE MAPS PLATFORM API KEY</label>
+  <input class="field" id="apiKey" type="password" placeholder="Paste your restricted Google API key">
+  <button class="primary" id="loadWorld">LOAD REAL WORLD →</button>
+  <div class="note">Required APIs: Map Tiles API, Maps JavaScript API and Geocoding API. Billing must be enabled. Restrict the key to your website domain and these APIs. The key is stored only in this browser's local storage.</div>
+  <button class="secondary" id="howKey">HOW TO GET A KEY</button>
+ </div>
+</div>
+<div id="settings">
+ <div class="panel">
+  <div class="kicker">WORLD SETTINGS</div><h2 style="margin:8px 0 4px">Google API key</h2>
+  <p class="copy">Use a browser key restricted by HTTP referrer and API. Do not paste a server secret.</p>
+  <input class="field" id="settingsKey" type="password" placeholder="Google Maps Platform API key">
+  <button class="primary" id="saveKey">SAVE & RELOAD MAP</button><button class="secondary" id="closeSettings">CLOSE</button>
+  <div class="note">Enable Map Tiles API, Maps JavaScript API and Geocoding API in the same Google Cloud project.</div>
+ </div>
+</div>
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Cesium.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb5a58a);scene.fog=new THREE.Fog(0xb5a58a,45,180);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,350);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('world').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffe6c5,0x65523c,2));const sun=new THREE.DirectionalLight(0xffe0b2,2.3);sun.position.set(-35,55,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const colors={road:mat(0x625c50),side:mat(0xc4ae8b),wall:[0xd6b78d,0xc78f69,0xe0c9a4,0x9d9b73,0xb7a0a0].map(c=>mat(c)),shade:[0xd95d37,0x397c76,0xd4a63d,0x5a6b9c,0x8e4f54].map(c=>mat(c)),dark:mat(0x39362d),metal:mat(0x51544c,.35,.7),cloth:mat(0xe4d5b8)};
-const box=(w,h,d,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0xb7a27e));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
-box(12,.12,210,colors.road,0,-.04,0);box(210,.12,12,colors.road,0,-.04,0);
-for(let i=-90;i<=90;i+=12){box(.12,.02,210,colors.side,6.1,.02,i);box(.12,.02,210,colors.side,-6.1,.02,i);box(210,.02,.12,colors.side,i,.02,6.1);box(210,.02,.12,colors.side,i,.02,-6.1)}
-// Market buildings and colourful awnings on both sides of the main bazaar.
-const shopNames=['PATEL KIRANA','GANESH DAIRY','JAI AMBE FARSAN','MEERA SAREES','KAKA TEA STALL','RADHE FOOTWEAR','SHREE SWEETS','MOBILE POINT','FRESH FRUITS','MAA MEDICAL'];
-const signMats=[mat(0x174c43),mat(0x873f2c),mat(0x344b79),mat(0x7b5927),mat(0x704052)];
-const stalls=[];
-for(let side of [-1,1])for(let i=0;i<9;i++){
- const z=-88+i*22,idx=(i+(side===1?3:0))%shopNames.length,x=side*11.2,w=8.3,h=5.2;
- box(w,h,8,colors.wall[(i+ (side===1?2:0))%5],x,h/2,z);
- box(w+.2,.45,8.2,colors.shade[(i+2)%5],x,h+.2,z);
- box(w+.3,.85,.24,signMats[i%5],x,4.25,z-4.12);
- // painted shop lettering on a small cream board
- box(w-.5,.08,.04,colors.cloth,x,4.18,z-4.28);
- // awning striped canopy
- box(w+1,.22,3.2,colors.shade[(i+(side===1?1:0))%5],x,3.45,z-5.3);
- for(let k=-3;k<=3;k++)box(.08,.8,.12,colors.cloth,x+k*1.15,3.0,z-5.3);
- // shelves, crates and shop counter
- box(w*.78,1.05,1.25,colors.dark,x,0.55,z-4.8);
- for(let j=0;j<4;j++){const crate=box(.75,.7,.7,mat([0xb16e3e,0x65804a,0xc5a15b][j%3]),x-2.7+j*1.65,.38,z-6.1);crate.rotation.y=(j%2)*.15}
- stalls.push({x,z,name:shopNames[idx],side});
+const $=id=>document.getElementById(id);
+const C=window.Cesium;
+if(!C){$('setup').classList.remove('hidden');$('apiKey').placeholder='Cesium failed to load. Check your connection.';throw new Error('CesiumJS failed to load');}
+let viewer,tileset,geocoder,googleLoaded=false,apiKey=localStorage.getItem('gali_google_key')||'';
+let origin=null,enuMatrix=null,viewConvert=null,worldReady=false;
+let player={east:0,north:0,heading:0,speed:0,steer:0};
+let money=120,deliveries=0,mission=null,missionMarker=null,camMode=0,running=false,paused=false;
+const keys={},held={};let last=performance.now(),toastTimer=null;
+const scene=new THREE.Scene();const gameCamera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,20000);
+const renderer=new THREE.WebGLRenderer({canvas:$('gameCanvas'),alpha:true,antialias:true,premultipliedAlpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8b806c,2));const keyLight=new THREE.DirectionalLight(0xffffff,2);keyLight.position.set(20,40,20);scene.add(keyLight);
+const mat=(color,metalness=.1,roughness=.55)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+function makeScooter(){
+ const g=new THREE.Group(),red=mat(0xd64e32,.28,.35),black=mat(0x171a18,.25,.65),chrome=mat(0xb6b9ad,.75,.25),seat=mat(0x282722);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.72,.62,1.05),red);body.position.set(0,.83,0);body.castShadow=true;g.add(body);
+ const front=new THREE.Mesh(new THREE.BoxGeometry(.48,.52,.35),red);front.position.set(0,1.05,-.48);g.add(front);
+ const seatMesh=new THREE.Mesh(new THREE.BoxGeometry(.52,.18,.78),seat);seatMesh.position.set(0,1.23,.15);g.add(seatMesh);
+ const wheel=(z)=>{const w=new THREE.Mesh(new THREE.TorusGeometry(.36,.105,10,20),black);w.rotation.y=Math.PI/2;w.position.set(0,.38,z);g.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.2,16),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);g.add(hub)};
+ wheel(-.83);wheel(.83);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.7,10),chrome);stem.position.set(0,1.27,-.62);stem.rotation.x=-.18;g.add(stem);
+ const handle=new THREE.Mesh(new THREE.BoxGeometry(.9,.07,.08),black);handle.position.set(0,1.62,-.66);g.add(handle);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshBasicMaterial({color:0xffe5a5}));lamp.position.set(0,1.18,-.68);g.add(lamp);
+ for(const x of [-.49,.49]){const mirror=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,8),chrome);mirror.position.set(x,1.78,-.55);mirror.rotation.z=x*.3;g.add(mirror)}
+ return g;
 }
-// overhead cables, hanging bunting and street lights
-for(let z=-80;z<=80;z+=22){const a=new THREE.Vector3(-7,8,z),b=new THREE.Vector3(7,8,z+5);const curve=new THREE.QuadraticBezierCurve3(a,new THREE.Vector3(0,5.8,z+2.5),b);scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve,20,.035,5,false),mat(0x34352d)))}
-for(let z=-80;z<=80;z+=24){box(.18,5,.18,colors.dark,-7.3,2.5,z);box(.18,5,.18,colors.dark,7.3,2.5,z);const lamp=new THREE.PointLight(0xffd29a,7,17);lamp.position.set(-7,5,z);scene.add(lamp)}
-// scooter model: detailed but lightweight procedural geometry
-function makeScooter(){const g=new THREE.Group(),red=mat(0xd64e32,.32,.25),black=mat(0x171a18,.5,.2),chrome=mat(0xb3b5aa,.25,.8),seat=mat(0x292722);
- const wheel=(z)=>{const w=new THREE.Mesh(new THREE.TorusGeometry(.39,.12,10,20),black);w.rotation.y=Math.PI/2;w.position.set(0,.45,z);g.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.18,16),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);g.add(hub)};
- wheel(-1.05);wheel(1.02);box(.72,.55,.62,red,0,.95,.05,g);box(.58,.25,.82,seat,0,1.28,-.18,g);box(.22,.42,.26,red,0,1.15,-.78,g);
- const stem=box(.09,.85,.09,chrome,0,1.1,.88,g);stem.rotation.x=-.18;box(1.0,.09,.12,black,0,1.55,.85,g);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),mat(0xffe2a0,.2));head.position.set(0,1.28,.43);g.add(head);
- box(.14,.12,.72,chrome,0,.75,-.05,g);for(let x of [-.48,.48]){const mirror=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.38,8),chrome);mirror.position.set(x,1.8,.72);mirror.rotation.z=x*.35;g.add(mirror);const m=new THREE.Mesh(new THREE.CircleGeometry(.12,12),mat(0xc5d8d2,.2,.5));m.position.set(x,1.98,.72);g.add(m)}
- return g}
-const scooter=makeScooter();scooter.position.set(0,0,0);scene.add(scooter);
-const personMat=[0x3f7b68,0x9b5944,0x52668d,0xc49a4d,0x754b72].map(c=>mat(c));
-function makePerson(x,z,i){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.68,4,8),personMat[i%5]);body.position.y=1.0;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat(0x9b6b4a));head.position.y=1.57;g.add(head);const legmat=mat(0x33352e);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.5,3,6),legmat);leg.position.set(s*.14,.36,0);g.add(leg)}g.position.set(x,0,z);scene.add(g);return {mesh:g,baseX:x,baseZ:z,phase:Math.random()*6.28,speed:.4+Math.random()*.5}}
-const people=[];for(let i=0;i<28;i++){let side=Math.random()>.5?1:-1;people.push(makePerson(side*(2.2+Math.random()*3),-86+Math.random()*172,i))}
-function makeRikshaw(x,z,color=0x368b72){const g=new THREE.Group();box(1.6,.7,2.5,mat(color),0,1,0,g);box(1.45,.75,1.5,mat(0x292c28),0,1.65,-.1,g);box(1.5,.08,2.4,mat(0xe2b95b),0,2.05,0,g);for(let s of [-1,1]){const w=new THREE.Mesh(new THREE.TorusGeometry(.34,.1,8,16),mat(0x191a18));w.rotation.y=Math.PI/2;w.position.set(s*.86,.38,.65);g.add(w)}g.position.set(x,0,z);scene.add(g);return g}
-const traffic=[];for(let i=0;i<9;i++)traffic.push({mesh:makeRikshaw((i%2?1:-1)*(2+Math.random()*2),-75+i*18,[0x368b72,0xc65b38,0x4c668f][i%3]),speed:2+Math.random()*2,dir:i%2?1:-1});
-const npcs=[{name:'Meera',x:-4,z:1,line:'Kem cho! Aaj bazaar mein kaafi rush hai. Chai piyoge?'},{name:'Chandu Chaiwala',x:4,z:-15,line:'Kadak chai, sirf das rupaye! Horn bajao, chai free nahi hai!'},{name:'Rafiq Bhai',x:-4,z:24,line:'Parcel pohcha do bhai. Customer intezaar kar raha hai.'}];
-function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
-let mode='roam',running=false,walking=false,paused=false,vel=0,yaw=0,steer=0,coins=120,deliveries=0,damage=0,seconds=120,score=0,combo=0,last=performance.now(),mission=null,missionStage=0,nearest=null,dialogNpc=null;
-const keys={},held={};addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyX')toggleWalk();if(e.code==='KeyE')interact();if(e.code==='KeyF')deliveryAction();if(e.code==='KeyR')resetRide();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='Space')horn()});addEventListener('keyup',e=>keys[e.code]=false);
-document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))});document.querySelectorAll('[data-tap]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();b.dataset.tap==='horn'?horn():deliveryAction()}));
+const scooter=makeScooter();scene.add(scooter);
+const markerGroup=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(2,.18,8,28),new THREE.MeshBasicMaterial({color:0xd8f36a}));ring.rotation.x=Math.PI/2;ring.position.y=.3;markerGroup.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.8,5,12,1,true),new THREE.MeshBasicMaterial({color:0xd8f36a,transparent:true,opacity:.2,side:THREE.DoubleSide}));beam.position.y=2.5;markerGroup.add(beam);scene.add(markerGroup);markerGroup.visible=false;
+function showToast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
+function setStats(){$('money').textContent='₹ '+money;$('deliveries').textContent=deliveries;$('speed').textContent=String(Math.round(Math.abs(player.speed)*3.6)).padStart(2,'0')}
+function setOrigin(lat,lon){
+ const cart=C.Cartesian3.fromDegrees(lon,lat,0);origin=cart;
+ enuMatrix=C.Transforms.eastNorthUpToFixedFrame(origin);
+ const conv=[1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1];
+ viewConvert=C.Matrix4.fromArray(conv);
+ player.east=0;player.north=0;player.speed=0;player.heading=0;
+}
+function localToEcef(east,north,up=0){
+ return C.Matrix4.multiplyByPoint(enuMatrix,new C.Cartesian3(east,north,up),new C.Cartesian3());
+}
+function localVectorToEcef(east,north,up){
+ return C.Matrix4.multiplyByPointAsVector(enuMatrix,new C.Cartesian3(east,north,up),new C.Cartesian3());
+}
+function initCesium(){
+ if(viewer)return;
+ viewer=new C.Viewer('cesiumContainer',{animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,shouldAnimate:true,baseLayer:false,terrainProvider:new C.EllipsoidTerrainProvider()});
+ viewer.scene.globe.show=false;viewer.scene.backgroundColor=C.Color.fromCssColorString('#11130f');viewer.scene.screenSpaceCameraController.enableCollisionDetection=false;
+}
+async function loadGoogleScript(key){
+ if(googleLoaded&&window.google?.maps?.Geocoder){geocoder=new google.maps.Geocoder();return}
+ await new Promise((resolve,reject)=>{
+  const old=document.getElementById('googleMapsScript');if(old)old.remove();
+  const s=document.createElement('script');s.id='googleMapsScript';s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=weekly';s.async=true;s.defer=true;s.onload=resolve;s.onerror=()=>reject(new Error('Google Maps JavaScript API could not load. Check key and API enablement.'));document.head.appendChild(s);
+ });
+ if(!window.google?.maps?.Geocoder)throw new Error('Geocoding API is unavailable for this key.');
+ geocoder=new google.maps.Geocoder();googleLoaded=true;
+}
+async function loadTiles(key){
+ initCesium();
+ if(tileset){viewer.scene.primitives.remove(tileset);tileset=undefined}
+ showToast('Connecting to Google 3D world…');
+ const url='https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(key);
+ tileset=await C.Cesium3DTileset.fromUrl(url,{showCreditsOnScreen:true});
+ viewer.scene.primitives.add(tileset);
+}
+async function geocodePlace(query){
+ const result=await geocoder.geocode({address:query});
+ if(!result.results?.length)throw new Error('No matching place found. Try a nearby landmark or a fuller address.');
+ const r=result.results[0],p=r.geometry.location;
+ return {lat:p.lat(),lon:p.lng(),label:r.formatted_address};
+}
+function aimCamera(){
+ if(!viewer||!origin)return;
+ let ce,cn,cu,te,tn,tu;
+ const h=player.heading;
+ if(camMode===0){ce=player.east-Math.sin(h)*12;cn=player.north-Math.cos(h)*12;cu=6.5;te=player.east+Math.sin(h)*7;tn=player.north+Math.cos(h)*7;tu=1.2}
+ else{ce=player.east+Math.sin(h)*.12;cn=player.north+Math.cos(h)*.12;cu=1.65;te=player.east+Math.sin(h)*35;tn=player.north+Math.cos(h)*35;tu=1.45}
+ const dest=localToEcef(ce,cn,cu),target=localToEcef(te,tn,tu);
+ const direction=C.Cartesian3.normalize(C.Cartesian3.subtract(target,dest,new C.Cartesian3()),new C.Cartesian3());
+ const up=localVectorToEcef(0,0,1);
+ viewer.camera.setView({destination:dest,orientation:{direction,up}});
+}
+function syncThreeCamera(){
+ if(!viewer||!enuMatrix)return;
+ const a=C.Matrix4.multiply(viewer.camera.viewMatrix,enuMatrix,new C.Matrix4());
+ const b=C.Matrix4.multiply(a,viewConvert,new C.Matrix4());
+ gameCamera.matrixAutoUpdate=false;
+ gameCamera.matrixWorldInverse.fromArray(Array.from(b));
+ gameCamera.matrixWorld.copy(gameCamera.matrixWorldInverse).invert();
+ gameCamera.projectionMatrix.fromArray(Array.from(viewer.camera.frustum.projectionMatrix));
+ gameCamera.projectionMatrixInverse.copy(gameCamera.projectionMatrix).invert();
+ gameCamera.near=viewer.camera.frustum.near;gameCamera.far=viewer.camera.frustum.far;
+}
+function updateScooter(){
+ scooter.position.set(player.east,0,-player.north);
+ scooter.rotation.y=-player.heading;
+ scooter.visible=true;
+}
+async function activateWorld(lat,lon,label){
+ setOrigin(lat,lon);
+ aimCamera();
+ if(!tileset)await loadTiles(apiKey);
+ worldReady=true;running=true;paused=false;$('setup').classList.add('hidden');$('settings').classList.remove('show');
+ $('state').textContent='WORLD MODE · '+label.toUpperCase();
+ $('locationSearch').value=label;
+ showToast('WORLD LOADED · '+label);
+ last=performance.now();
+}
+async function loadAndStart(key){
+ if(!key||key.length<15){showToast('Paste a valid Google Maps Platform API key first.');return}
+ apiKey=key.trim();localStorage.setItem('gali_google_key',apiKey);
+ $('loadWorld').disabled=true;$('loadWorld').textContent='CONNECTING…';
+ try{
+  await loadGoogleScript(apiKey);
+  const place=await geocodePlace('Ahmedabad, Gujarat, India');
+  await activateWorld(place.lat,place.lon,place.label);
+ }catch(e){showToast(e.message||'Could not load Google Maps.');$('setup').classList.remove('hidden')}
+ finally{$('loadWorld').disabled=false;$('loadWorld').textContent='LOAD REAL WORLD →'}
+}
+$('loadWorld').onclick=()=>loadAndStart($('apiKey').value);
+$('howKey').onclick=()=>window.open('https://developers.google.com/maps/documentation/tile/get-api-key','_blank','noopener');
+$('settingsBtn').onclick=()=>{$('settingsKey').value=apiKey;$('settings').classList.add('show')};
+$('closeSettings').onclick=()=>$('settings').classList.remove('show');
+$('saveKey').onclick=async()=>{const k=$('settingsKey').value.trim();$('settings').classList.remove('show');$('setup').classList.remove('hidden');$('apiKey').value=k;await loadAndStart(k)};
+$('searchForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!worldReady){showToast('Load the real-world map first.');return}
+ const query=$('locationSearch').value.trim();if(!query)return;
+ showToast('Searching location…');
+ try{const place=await geocodePlace(query);await activateWorld(place.lat,place.lon,place.label)}
+ catch(err){showToast(err.message||'Location search failed.')}
+});
+function changeCamera(){camMode=(camMode+1)%2;$('cameraBtn').textContent=camMode?'CAM · FIRST PERSON':'CAM · CHASE';showToast(camMode?'FIRST-PERSON CAMERA':'CHASE CAMERA')}
+$('cameraBtn').onclick=changeCamera;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyC')changeCamera();if(e.code==='KeyF')startMission();if(e.code==='KeyR')resetPlayer();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='Space')horn()});
+addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))});
+document.querySelectorAll('[data-tap]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.tap==='horn')horn();else startMission()}));
 function down(k){return !!(keys[k]||held[k])}
-function horn(){if(!running)return;const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=420;g.gain.setValueAtTime(.09,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.23);$('prompt').textContent='PON PON! RASTA DO BHAI!';$('prompt').classList.add('show');setTimeout(()=>$('prompt').classList.remove('show'),800);score+=5}
-function toggleWalk(){if(!running)return;walking=!walking;vel=0;$('state').textContent=walking?'ON FOOT · EXPLORING':'SCOOTER · READY'}
-function resetRide(){scooter.position.set(0,0,0);yaw=0;vel=0;walking=false}
-function nearestNpc(){let best=null,bd=4;for(const n of npcs){const d=dist(scooter.position,n);if(d<bd){best=n;bd=d}}return best}
-function interact(){if(!running)return;if(mission&&missionStage===0&&dist(scooter.position,mission.pick)<4){missionStage=1;$('missionTitle').textContent='Deliver the parcel';$('missionText').textContent='Ride to '+mission.drop.name+' and press E at the marked spot.';$('prompt').textContent='PARCEL PICKED UP · DELIVERY STARTED';$('prompt').classList.add('show');setTimeout(()=>$('prompt').classList.remove('show'),1800);return}if(mission&&missionStage===1&&dist(scooter.position,mission.drop)<4){finishDelivery();return}const n=nearestNpc();if(n){dialogNpc=n;$('dialogTag').textContent='BAZAAR LOCAL';$('dialogName').textContent=n.name;$('dialogText').textContent=n.line;$('dialog').classList.add('show');return}}
-$('dialogClose').onclick=()=>$('dialog').classList.remove('show');
-function startDelivery(){if(mission){$('prompt').textContent='FINISH YOUR CURRENT DELIVERY FIRST';$('prompt').classList.add('show');setTimeout(()=>$('prompt').classList.remove('show'),1500);return}const pick={x:4,z:-15},drop={x:-4,z:48,name:'Patel Kirana'};mission={pick,drop};missionStage=0;$('mission').classList.add('show');$('missionTitle').textContent='Pick up Chandu’s parcel';$('missionText').textContent='Find Chandu Chaiwala near the tea stall and press E.';$('prompt').textContent='NEW DELIVERY · ₹ 80 REWARD';$('prompt').classList.add('show');setTimeout(()=>$('prompt').classList.remove('show'),1800)}
-function deliveryAction(){if(!running)return;if(!mission)startDelivery();else interact()}
-function finishDelivery(){coins+=80;deliveries++;score+=500;mission=null;missionStage=0;$('mission').classList.remove('show');updateStats();$('prompt').textContent='DELIVERY DONE · ₹ 80 EARNED · SHABASH!';$('prompt').classList.add('show');setTimeout(()=>$('prompt').classList.remove('show'),2400);if(mode==='rush'&&seconds<=0)endRun()}
-function updateStats(){$('money').textContent='₹ '+coins;$('deliveries').textContent=deliveries}
-function togglePause(){if(!running)return;paused=!paused;$('menu').classList.toggle('hidden',!paused);if(paused){$('play').textContent='RESUME RIDE →';$('kicker');}else $('play').textContent='START YOUR RIDE →'}
-function selectMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('modeBtn').textContent='MODE · '+({roam:'FREE ROAM',rush:'RUSH',safe:'SAFE RIDE',endless:'ENDLESS'}[m])}
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));$('modeBtn').onclick=()=>{if(!running){$('menu').classList.remove('hidden')}else{paused=true;$('menu').classList.remove('hidden')}};
-$('play').onclick=()=>{if(running&&paused){paused=false;$('menu').classList.add('hidden');return}running=true;paused=false;$('menu').classList.add('hidden');seconds=120;score=0;damage=0;combo=0;last=performance.now();};
-function endRun(){running=false;paused=false;$('results').classList.remove('hidden');$('resultTitle').textContent=mode==='safe'?'SAFE RIDE COMPLETE':'SHABASH!';$('resultText').textContent='Score: '+score+' · Deliveries: '+deliveries+' · Earnings: ₹'+coins;$('menu').classList.add('hidden')}
-$('again').onclick=()=>{$('results').classList.add('hidden');resetRide();running=true;seconds=120;score=0;last=performance.now()};
-function makeMarker(pos,color){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.09,8,24),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;ring.position.y=.15;g.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.5,2.6,12,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.2,side:THREE.DoubleSide}));beam.position.y=1.3;g.add(beam);g.position.set(pos.x,0,pos.z);scene.add(g);return g}
-const marker=makeMarker({x:4,z:-15},0xd8f36a),dropMarker=makeMarker({x:-4,z:48},0xff713b);marker.visible=false;dropMarker.visible=false;
-function updatePrompt(){nearest=nearestNpc();let txt='';if(nearest)txt='E · TALK TO '+nearest.name.toUpperCase();else if(mission){const target=missionStage===0?mission.pick:mission.drop;if(dist(scooter.position,target)<5)txt='E · '+(missionStage===0?'PICK UP PARCEL':'COMPLETE DELIVERY')}else if(dist(scooter.position,{x:4,z:-15})<5)txt='E · TALK / INTERACT';$('prompt').textContent=txt;$('prompt').classList.toggle('show',!!txt)}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(running&&!paused){if(mode==='rush'){seconds-=dt;if(seconds<=0){seconds=0;endRun()}}if(mode==='endless')seconds+=dt;
- const accel=down('KeyW')||down('ArrowUp')||down('gas'),brake=down('KeyS')||down('ArrowDown')||down('brake'),left=down('KeyA')||down('ArrowLeft')||down('left'),right=down('KeyD')||down('ArrowRight')||down('right');
- if(!walking){if(accel)vel+=17*dt;else vel-=5*dt;if(brake)vel-=27*dt;vel=clamp(vel,-5,24);const input=(left?1:0)-(right?1:0);steer=THREE.MathUtils.damp(steer,input,6,dt);yaw+=steer*vel*.025*dt;scooter.rotation.y=yaw;scooter.position.x+=Math.sin(yaw)*vel*dt;scooter.position.z+=Math.cos(yaw)*vel*dt;score+=Math.max(0,vel)*dt*.15;
- // gentle boundary and stall collision
- const off=Math.max(0,Math.abs(scooter.position.x)-4.6);if(off>0){vel*=Math.max(.3,1-off*dt);scooter.position.x=clamp(scooter.position.x,-5.1,5.1)}
- }else{const move=(accel?1:0)-(brake?1:0),turn=(left?1:0)-(right?1:0);yaw+=turn*2.2*dt;scooter.position.x+=Math.sin(yaw)*move*4*dt;scooter.position.z+=Math.cos(yaw)*move*4*dt;scooter.position.x=clamp(scooter.position.x,-5.2,5.2)}
- for(const p of people){p.phase+=dt*p.speed;p.mesh.position.x=p.baseX+Math.sin(p.phase)*.55;p.mesh.position.z=p.baseZ+Math.cos(p.phase*.6)*.6}
- for(const t of traffic){t.mesh.position.z+=t.speed*t.dir*dt;if(t.mesh.position.z>100)t.mesh.position.z=-100;if(t.mesh.position.z< -100)t.mesh.position.z=100;if(dist(scooter.position,t.mesh.position)<1.5){vel*=.88;damage++;if(mode==='safe'&&damage>=3)endRun()}}
- marker.visible=!!mission&&missionStage===0;dropMarker.visible=!!mission&&missionStage===1;const target=mission?(missionStage===0?mission.pick:mission.drop):null;if(target){const mk=missionStage===0?marker:dropMarker;mk.position.y=.3+Math.sin(now*.004)*.25}
- updatePrompt();updateStats();$('speed').textContent=String(Math.round(Math.abs(vel)*3.6)).padStart(2,'0');$('state').textContent=walking?'ON FOOT · '+Math.round(Math.abs(vel)*3.6)+' KM/H':'SCOOTER · '+(Math.round(seconds)+'s')+' LEFT';
+function horn(){if(!worldReady)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=390;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.21)}catch{}showToast('PON PON! RASTA DO!')}
+function resetPlayer(){player.east=0;player.north=0;player.heading=0;player.speed=0;mission=null;markerGroup.visible=false;$('mission').classList.remove('show');showToast('SCOOTER RESET')}
+function startMission(){
+ if(!worldReady)return;
+ if(mission){showToast('Complete your current delivery first.');return}
+ const d=140;mission={east:player.east+Math.sin(player.heading)*d,north:player.north+Math.cos(player.heading)*d};
+ markerGroup.visible=true;$('mission').classList.add('show');$('missionTitle').textContent='Deliver the parcel';$('missionText').textContent='Ride to the green waypoint about 140 metres ahead.';showToast('NEW DELIVERY · REWARD ₹80');
+}
+function togglePause(){if(!worldReady)return;paused=!paused;showToast(paused?'RIDE PAUSED · PRESS P TO RESUME':'RIDE RESUMED')}
+function completeMission(){money+=80;deliveries++;mission=null;markerGroup.visible=false;$('mission').classList.remove('show');setStats();showToast('DELIVERY COMPLETE · ₹80 EARNED!')}
+function tick(now){
+ requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.035);last=now;
+ if(worldReady&&!paused){
+  const gas=down('KeyW')||down('ArrowUp')||down('gas'),brake=down('KeyS')||down('ArrowDown')||down('brake');
+  const left=down('KeyA')||down('ArrowLeft')||down('left'),right=down('KeyD')||down('ArrowRight')||down('right');
+  if(gas)player.speed+=13*dt;else player.speed-=3.4*dt;
+  if(brake)player.speed-=20*dt;
+  player.speed=THREE.MathUtils.clamp(player.speed,-3,19);
+  const steer=(left?1:0)-(right?1:0);
+  player.steer=THREE.MathUtils.damp(player.steer,steer,5,dt);
+  player.heading+=player.steer*player.speed*.055*dt;
+  player.east+=Math.sin(player.heading)*player.speed*dt;
+  player.north+=Math.cos(player.heading)*player.speed*dt;
+  if(mission&&Math.hypot(player.east-mission.east,player.north-mission.north)<7)completeMission();
+  if(mission){markerGroup.position.set(mission.east,.2,-mission.north);markerGroup.rotation.y=now*.0005}
+  updateScooter();aimCamera();setStats();
+  $('state').textContent='WORLD MODE · '+Math.round(Math.abs(player.speed)*3.6)+' KM/H';
  }
- const look=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const desired=scooter.position.clone().add(new THREE.Vector3(0,4.3,0)).addScaledVector(look,-7.8);camera.position.lerp(desired,.09);camera.lookAt(scooter.position.clone().add(new THREE.Vector3(0,1.1,0)).addScaledVector(look,3));
- const c=$('map').getContext('2d');c.clearRect(0,0,160,160);c.fillStyle='#1b2118';c.fillRect(0,0,160,160);c.strokeStyle='#716b58';c.lineWidth=7;c.beginPath();c.moveTo(80,0);c.lineTo(80,160);c.moveTo(0,80);c.lineTo(160,80);c.stroke();c.fillStyle='#d8f36a';for(const p of people){const x=80+(p.mesh.position.x-scooter.position.x)*5,z=80+(p.mesh.position.z-scooter.position.z)*2.5;c.fillRect(x,z,2,2)}c.fillStyle='#ff713b';c.beginPath();c.arc(80,80,5,0,7);c.fill();c.strokeStyle='#ff713b';c.beginPath();c.moveTo(80,80);c.lineTo(80+Math.sin(yaw)*13,80+Math.cos(yaw)*13);c.stroke();
- renderer.render(scene,camera)}
-requestAnimationFrame(frame);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-selectMode('roam');
+ if(viewer&&worldReady){syncThreeCamera();renderer.render(scene,gameCamera)}
+}
+requestAnimationFrame(tick);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);gameCamera.aspect=innerWidth/innerHeight;gameCamera.updateProjectionMatrix();if(viewer)viewer.resize()});
+if(apiKey){$('apiKey').value=apiKey;loadAndStart(apiKey)}
 </script>
-</body></html>
+</body>
+</html>
