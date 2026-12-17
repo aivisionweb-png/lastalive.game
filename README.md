@@ -1,28 +1,27 @@
-# LAST ALIVE — modular browser battle royale
+# GALI GALI — Bazaar Ride
 
-This version splits the game into focused modules while keeping the current dark tactical visual direction.
+An original browser-based 3D scooter game set in a fictional Indian bazaar. This replaces the previous LAST ALIVE / Neon Drive game in this repository.
 
-## Structure
-- `index.html` — shell, HUD, mobile controls
-- `style.css` — responsive UI
-- `js/config.js` — game constants and weapon definitions
-- `js/input.js` — keyboard, mouse and touch input
-- `js/map.js` — procedural world and collision volumes
-- `js/player.js` — first-person controller, gravity, sprint, crouch, jump, HP/armor
-- `js/weapons.js` — AR, pistol, shotgun, ammo, reload, ray hits, tracers
-- `js/bots.js` — bot spawning, chase and shooting
-- `js/loot.js` — ammo, medkits, armor pickups
-- `js/zone.js` — multi-phase shrinking safe zone
-- `js/minimap.js` — minimap renderer
-- `js/audio.js` — WebAudio placeholder sound system
-- `js/ui.js` — HUD, result screen, kill feed, damage feedback
-- `js/network.js` — multiplayer client interface
-- `js/match.js` — match lifecycle/timer
-- `js/debug.js` — production-disabled debug hooks
-- `js/main.js` — composition/root game loop
-- `backend/` — Socket.IO server foundation for authoritative multiplayer work
+## Play
+Deploy the repository root as a static site on Vercel. The game is served from `index.html`.
 
-## Run
-Deploy the folder as a static site on Vercel, or serve it from a local HTTP server. ES modules should not be opened with `file://`.
+## Controls
+- W / ↑: accelerate; S / ↓: brake
+- A / D or ← / →: steer
+- Space: horn
+- E: talk / interact / pick up or complete delivery
+- F: start a delivery
+- X: walk / ride
+- R: reset scooter
+- Esc / P: pause
+- Shift: reserved for future walking sprint
 
-Three.js and Socket.IO are loaded from stable public CDNs in `index.html`.
+Mobile: on-screen steering, gas, brake, horn and action controls.
+
+## Modes
+- Free Roam
+- Rush (120 seconds)
+- Safe Ride
+- Endless
+
+The project uses Three.js from jsDelivr and procedural geometry / original game code. It does not include copied source code or proprietary assets from the game that inspired it.
