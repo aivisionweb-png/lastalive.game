@@ -37,13 +37,13 @@
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('state').textContent='3D ENGINE FAILED TO LOAD';$('start').textContent='RELOAD PAGE';$('start').onclick=()=>location.reload();throw new Error('Three.js CDN unavailable');}
 const START={lat:23.083792,lon:72.517408,label:'New Vasna, Ahmedabad, Gujarat'};
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc0d0);scene.fog=new THREE.Fog(0x9fc0d0,450,1400);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc0d0);scene.fog=new THREE.Fog(0x9fc0d0,700,1900);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1800);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('world').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8f3ff,0x82745e,2.1));const sun=new THREE.DirectionalLight(0xffe2bd,2.6);sun.position.set(-120,190,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-250;sun.shadow.camera.right=250;sun.shadow.camera.top=250;sun.shadow.camera.bottom=-250;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;$('world').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f3ff,0x82745e,1.45));const sun=new THREE.DirectionalLight(0xffe2bd,2.0);sun.position.set(-120,190,90);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
 const world=new THREE.Group();scene.add(world);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const materials={ground:mat(0xaaa99b),road:mat(0x45484a),side:mat(0xc7bda9),line:mat(0xe9dfc9),building:[mat(0xc9bba8),mat(0xb9b4a7),mat(0xd4c9b5),mat(0x9d9b90),mat(0xc6c8bc)],roof:mat(0x82796c),green:mat(0x58764b),tree:mat(0x47734c)};
+const materials={ground:mat(0xaaa99b),road:mat(0x45484a),side:mat(0xc7bda9),line:mat(0xe9dfc9),building:[mat(0xd9c8ae),mat(0xc5b9a5),mat(0xe4d8c4),mat(0xb7b5a9),mat(0xd0c7b7)],roof:mat(0x82796c),green:mat(0x58764b),tree:mat(0x47734c)};
 let origin={...START},worldScale={cos:Math.cos(START.lat*Math.PI/180)},player={x:0,z:0,heading:0,speed:0,steer:0},keys={},held={},camMode=0,started=false,paused=false,mission=null,missionLine=null,routePoints=[],routeIndex=0,routeProgress=0,money=120,deliveries=0,last=performance.now(),toastTimer,lastMini=0;
 const scooter=new THREE.Group();scene.add(scooter);
 function buildScooter(){
@@ -88,12 +88,28 @@ async function loadRealMapTiles(lat,lon){
 async function loadWorld(lat,lon,label){
  origin={lat,lon,label};worldScale.cos=Math.cos(lat*Math.PI/180);
  clearWorld();player.x=0;player.z=0;player.heading=0;player.speed=0;player.steer=0;mission=null;routePoints=[];routeIndex=0;routeProgress=0;$('mission').classList.remove('show');
- scooter.position.set(0,0,0);scooter.rotation.y=0;started=true;$('welcome').style.display='none';$('locationSearch').value=label;
- $('state').textContent='LOADING REAL STREET MAP…';camera.position.set(0,8,15);camera.lookAt(0,0,0);
- try{const result=await loadRealMapTiles(lat,lon);$('state').textContent=label.toUpperCase()+' · REAL OSM STREETS';toast('REAL STREET MAP LOADED · '+result.tiles+'/16 TILES')}
- catch(e){console.error('Real map tiles failed:',e);$('state').textContent='MAP TILES FAILED · RETRY SEARCH';toast(e.message||'Could not load real street map');throw e}
+ scooter.position.set(0,0,0);scooter.rotation.set(0,0,0);started=true;$('welcome').style.display='none';$('locationSearch').value=label;
+ $('state').textContent='LOADING REAL STREET MAP…';camera.position.set(0,7,13);camera.lookAt(0,0,0);
+ try{
+  const [tileResult,elements]=await Promise.all([loadRealMapTiles(lat,lon),fetchOSM(lat,lon)]);
+  let roads=0,buildings=0,trees=0;
+  for(const el of elements){
+   if(el.type==='way'&&el.tags?.highway&&el.geometry){
+    const kind=el.tags.highway;
+    const width=Number(el.tags.width)||(['primary','secondary','tertiary','trunk'].includes(kind)?9:['residential','unclassified','service'].includes(kind)?5.5:3.4);
+    addRoad(el.geometry.map(p=>[p.lon,p.lat]),width,['primary','secondary','tertiary','trunk'].includes(kind)?'major':'local');roads++;
+   }else if(el.type==='way'&&el.tags?.building&&el.geometry){
+    addBuilding(el.geometry.map(p=>[p.lon,p.lat]),el.tags);buildings++;
+   }else if(el.type==='node'&&el.tags?.natural==='tree'){addTree(el.lat,el.lon);trees++}
+  }
+  $('state').textContent=label.toUpperCase()+' · REAL 3D MAP';
+  toast('REAL MAP · '+tileResult.tiles+'/16 TILES · '+roads+' ROADS · '+buildings+' BUILDINGS');
+ }catch(e){
+  console.error('Map loading:',e);
+  $('state').textContent='MAP LOAD ERROR · RETRY SEARCH';
+  toast(e.message||'Real map could not load');throw e;
+ }
 }
-function worldToGeo(x,z){return {lat:origin.lat-z/111320,lon:origin.lon+x/(111320*worldScale.cos)}}
 function bearing(a,b){const r=x=>x*Math.PI/180,la1=r(a.lat),la2=r(b.lat),dl=r(b.lon-a.lon);return Math.atan2(Math.sin(dl)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl))}
 function dist(a,b){const [x,z]=project(a.lat,a.lon),[u,v]=project(b.lat,b.lon);return Math.hypot(u-x,v-z)}
 async function search(q){const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q);const res=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'en'}});if(!res.ok)throw new Error('Place search busy. Try again shortly.');const data=await res.json();if(!data.length)throw new Error('Place not found. Try a nearby landmark or full address.');return {lat:+data[0].lat,lon:+data[0].lon,label:data[0].display_name.split(',').slice(0,3).join(',')}}
