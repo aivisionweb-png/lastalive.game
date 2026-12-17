@@ -54,7 +54,7 @@ function buildScooter(){
  const wheelMat=mat(0x17191a,.7),hubMat=mat(0xb8b8b0,.2,.7);
  for(const z of [-.82,.82]){const w=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,12,24),wheelMat);w.rotation.y=Math.PI/2;w.position.set(0,.36,z);w.castShadow=true;scooter.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.21,16),hubMat);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);scooter.add(hub)}
  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),new THREE.MeshBasicMaterial({color:0xffedb6}));lamp.position.set(0,1.13,-.72);scooter.add(lamp);
- const riderBody=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.56,5,10),mat(0x263c55));riderBody.position.set(0,1.68,.05);riderBody.castShadow=true;scooter.add(riderBody);
+ const riderBody=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.62,12),mat(0x263c55));riderBody.position.set(0,1.68,.05);riderBody.castShadow=true;scooter.add(riderBody);const riderShoulders=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),mat(0x263c55));riderShoulders.scale.set(1,.72,.72);riderShoulders.position.set(0,1.91,.05);scooter.add(riderShoulders);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),mat(0x9b684a));head.position.set(0,2.08,.02);scooter.add(head);
  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.205,16,12,0,Math.PI*2,0,Math.PI*.58),mat(0xe5a63d,.3));helmet.position.set(0,2.13,.02);scooter.add(helmet);
 }
