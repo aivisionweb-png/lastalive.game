@@ -68,45 +68,30 @@ function makeRoadStripe(coords,width){if(width<7)return null;const pts=[];for(le
 function addBuilding(coords,tags){if(coords.length<4)return;const pts=coords.map(c=>project(c[1],c[0]));const shape=new THREE.Shape();shape.moveTo(pts[0][0],-pts[0][1]);for(let i=1;i<pts.length;i++)shape.lineTo(pts[i][0],-pts[i][1]);shape.closePath();const levels=Number(tags['building:levels']||tags.levels||0);const height=THREE.MathUtils.clamp(Number(tags.height)|| (levels?levels*3.1:5+Math.random()*7),3,48);const geo=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,materials.building[Math.floor(Math.random()*materials.building.length)]);mesh.position.y=.08;mesh.castShadow=true;mesh.receiveShadow=true;world.add(mesh);const roof=new THREE.Mesh(new THREE.BoxGeometry(1,.12,1),materials.roof);roof.visible=false}
 function addTree(lat,lon){const [x,z]=project(lat,lon),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.8,7),mat(0x71523a));trunk.position.set(x,.9,z);trunk.castShadow=true;world.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),materials.tree);crown.position.set(x,2.35,z);crown.scale.set(1,1.2,1);crown.castShadow=true;world.add(crown)}
 async function fetchOSM(lat,lon){const south=lat-.0045,north=lat+.0045,west=lon-.0055,east=lon+.0055;const q='[out:json][timeout:18];(way["highway"]('+south+','+west+','+north+','+east+');way["building"]('+south+','+west+','+north+','+east+');node["natural"="tree"]('+south+','+west+','+north+','+east+'););out geom;';const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];let error;for(const endpoint of endpoints){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);try{const res=await fetch(endpoint,{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q)});if(!res.ok)throw new Error('Map server busy ('+res.status+'). Trying backup…');const data=await res.json();clearTimeout(timer);return data.elements||[]}catch(e){error=e}finally{clearTimeout(timer)}}throw new Error('OpenStreetMap data server did not respond. Please press RETRY in 10 seconds.')}
-function makeGround(){const g=new THREE.PlaneGeometry(1600,1600);const m=new THREE.Mesh(g,materials.ground);m.rotation.x=-Math.PI/2;m.position.y=-.08;m.receiveShadow=true;world.add(m)}
-function addFallbackCity(){
- makeGround();
- const roadMat=materials.road,sideMat=materials.side;
- for(let k=-3;k<=3;k++){
-  const z=k*78, x=k*78;
-  const a=new THREE.Mesh(new THREE.BoxGeometry(900,.08,12),roadMat);a.position.set(0,.015,z);a.receiveShadow=true;world.add(a);
-  const b=new THREE.Mesh(new THREE.BoxGeometry(12,.08,900),roadMat);b.position.set(x,.016,0);b.receiveShadow=true;world.add(b);
-  for(const s of [-1,1]){const curb1=new THREE.Mesh(new THREE.BoxGeometry(900,.16,1.2),sideMat);curb1.position.set(0,.08,z+s*7);world.add(curb1);const curb2=new THREE.Mesh(new THREE.BoxGeometry(1.2,.16,900),sideMat);curb2.position.set(x+s*7,.08,0);world.add(curb2)}
+function tileXY(lat,lon,z){const n=2**z,x=(lon+180)/360*n,latRad=lat*Math.PI/180,y=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n;return {x,y}}
+function metersPerPixel(lat,z){return 156543.03392*Math.cos(lat*Math.PI/180)/(2**z)}
+async function loadRealMapTiles(lat,lon){
+ const zoom=17,size=256,count=4,center=tileXY(lat,lon,zoom),cx=Math.floor(center.x),cy=Math.floor(center.y),startX=cx-Math.floor(count/2),startY=cy-Math.floor(count/2);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=count*size;const ctx=canvas.getContext('2d');ctx.fillStyle='#e7e2d8';ctx.fillRect(0,0,canvas.width,canvas.height);
+ const jobs=[];
+ for(let ty=0;ty<count;ty++)for(let tx=0;tx<count;tx++){
+  const x=startX+tx,y=startY+ty;
+  jobs.push(new Promise(resolve=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{ctx.drawImage(img,tx*size,ty*size,size,size);resolve(true)};img.onerror=()=>resolve(false);img.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png'}));
  }
- for(let gx=-3;gx<3;gx++)for(let gz=-3;gz<3;gz++){
-  const cx=gx*78+39,cz=gz*78+39;
-  for(let n=0;n<5;n++){
-   const w=9+Math.random()*13,d=9+Math.random()*13;
-   const bx=cx+(Math.random()-.5)*42,bz=cz+(Math.random()-.5)*42;
-   const height=5+Math.random()*19;
-   const building=new THREE.Mesh(new THREE.BoxGeometry(w,height,d),materials.building[Math.floor(Math.random()*materials.building.length)]);
-   building.position.set(bx,height/2,bz);building.castShadow=true;building.receiveShadow=true;world.add(building);
-   const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.25,d*.92),materials.roof);roof.position.set(bx,height+.12,bz);world.add(roof);
-  }
- }
- for(let i=0;i<55;i++){const x=(Math.random()-.5)*560,z=(Math.random()-.5)*560;addTree(origin.lat-z/111320,origin.lon+x/(111320*worldScale.cos))}
+ const loaded=await Promise.all(jobs);if(loaded.filter(Boolean).length<8)throw new Error('Street map tiles could not load. Check internet or try again.');
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ const mpp=metersPerPixel(lat,zoom),worldSize=count*size*mpp,centerPx=(center.x-startX)*size,centerPy=(center.y-startY)*size;
+ const geo=new THREE.PlaneGeometry(worldSize,worldSize),matMap=new THREE.MeshBasicMaterial({map:tex});
+ const plane=new THREE.Mesh(geo,matMap);plane.rotation.x=-Math.PI/2;plane.position.set((worldSize/2-centerPx)*mpp,0,(centerPy-worldSize/2)*mpp);plane.receiveShadow=true;world.add(plane);
+ return {tiles:loaded.filter(Boolean).length,zoom,mpp};
 }
 async function loadWorld(lat,lon,label){
  origin={lat,lon,label};worldScale.cos=Math.cos(lat*Math.PI/180);
  clearWorld();player.x=0;player.z=0;player.heading=0;player.speed=0;player.steer=0;mission=null;routePoints=[];routeIndex=0;routeProgress=0;$('mission').classList.remove('show');
- scooter.position.set(0,0,0);scooter.rotation.y=0;
- // Launch a playable local 3D scene immediately; map data is an enhancement, not a startup dependency.
- addFallbackCity();started=true;$('welcome').style.display='none';$('locationSearch').value=label;
- $('state').textContent=label.toUpperCase()+' · 3D LOCAL WORLD';camera.position.set(0,8,15);camera.lookAt(0,0,0);
- $('miniImg').src='https://staticmap.openstreetmap.de/staticmap.php?center='+lat+','+lon+'&zoom=16&size=380x270&maptype=mapnik';
- toast('3D RIDE STARTED · LOADING REAL STREET DATA…');
- try{
-  const elements=await fetchOSM(lat,lon);const osmObjects=[];let roads=0,buildings=0,trees=0;
-  // Keep fallback until OSM data has been validated, then replace it atomically.
-  for(const el of elements){if(el.type==='way'&&el.tags?.highway&&el.geometry){const t=el.tags.highway;const major=['primary','secondary','tertiary','trunk','residential'].includes(t);const width=Number(el.tags.width)||(['primary','secondary','tertiary'].includes(t)?8:['residential','unclassified','service'].includes(t)?5.2:3.2);osmObjects.push(()=>addRoad(el.geometry.map(p=>[p.lon,p.lat]),width,major?'major':'local'));roads++}else if(el.type==='way'&&el.tags?.building&&el.geometry){osmObjects.push(()=>addBuilding(el.geometry.map(p=>[p.lon,p.lat]),el.tags));buildings++}else if(el.type==='node'&&el.tags?.natural==='tree'){osmObjects.push(()=>addTree(el.lat,el.lon));trees++}}
-  if(roads>0){clearWorld();makeGround();for(const add of osmObjects)add();$('state').textContent=label.toUpperCase()+' · OSM 3D';toast('REAL MAP LOADED · '+roads+' ROADS · '+buildings+' BUILDINGS')}
-  else toast('3D CITY READY · USING LOCAL FALLBACK MAP');
- }catch(e){console.warn('OSM enhancement unavailable:',e);toast('3D CITY READY · REAL MAP SERVER UNAVAILABLE')}
+ scooter.position.set(0,0,0);scooter.rotation.y=0;started=true;$('welcome').style.display='none';$('locationSearch').value=label;
+ $('state').textContent='LOADING REAL STREET MAP…';camera.position.set(0,8,15);camera.lookAt(0,0,0);
+ try{const result=await loadRealMapTiles(lat,lon);$('state').textContent=label.toUpperCase()+' · REAL OSM STREETS';toast('REAL STREET MAP LOADED · '+result.tiles+'/16 TILES')}
+ catch(e){console.error('Real map tiles failed:',e);$('state').textContent='MAP TILES FAILED · RETRY SEARCH';toast(e.message||'Could not load real street map');throw e}
 }
 function bearing(a,b){const r=x=>x*Math.PI/180,la1=r(a.lat),la2=r(b.lat),dl=r(b.lon-a.lon);return Math.atan2(Math.sin(dl)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl))}
 function dist(a,b){const [x,z]=project(a.lat,a.lon),[u,v]=project(b.lat,b.lon);return Math.hypot(u-x,v-z)}
