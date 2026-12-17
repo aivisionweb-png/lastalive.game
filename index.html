@@ -44,7 +44,7 @@
 <div id="cesiumContainer"></div><canvas id="gameCanvas"></canvas>
 <div class="top">
  <div><div class="brand">GALI <span>GALI</span> <span style="font-size:11px;color:#f4eedc">WORLD MODE</span></div><div class="sub">REAL CITIES · REAL STREETS · YOUR RIDE</div></div>
- <form class="searchbar" id="searchForm"><input id="locationSearch" placeholder="Search any city, area or address…" autocomplete="off"><button class="uiBtn hot" type="submit">GO ↗</button></form>
+ <form class="searchbar" id="searchForm"><input id="locationSearch" value="New Vasna, Ahmedabad, Gujarat" placeholder="Search any city, area or address…" autocomplete="off"><button class="uiBtn hot" type="submit">GO ↗</button></form>
  <div class="topRight"><button class="uiBtn" id="cameraBtn">CAM · CHASE</button><button class="uiBtn" id="settingsBtn">KEY ⚙</button></div>
 </div>
 <div id="mission"><div class="eyebrow">DELIVERY RUN</div><strong id="missionTitle">No active delivery</strong><p id="missionText">Press F to create a waypoint mission.</p></div>
@@ -192,7 +192,7 @@ async function loadAndStart(key){
  $('loadWorld').disabled=true;$('loadWorld').textContent='CONNECTING…';
  try{
   await loadGoogleScript(apiKey);
-  const place=await geocodePlace('Ahmedabad, Gujarat, India');
+  const place={lat:23.083792,lon:72.517408,label:'New Vasna, Ahmedabad, Gujarat, India'};
   const elevation=await elevationAt(place.lat,place.lon);
   await activateWorld(place.lat,place.lon,place.label,elevation);
  }catch(e){showToast(e.message||'Could not load Google Maps.');$('setup').classList.remove('hidden')}
