@@ -105,8 +105,8 @@ const scooter=makeScooter();scene.add(scooter);
 const markerGroup=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(2,.18,8,28),new THREE.MeshBasicMaterial({color:0xd8f36a}));ring.rotation.x=Math.PI/2;ring.position.y=.3;markerGroup.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.8,5,12,1,true),new THREE.MeshBasicMaterial({color:0xd8f36a,transparent:true,opacity:.2,side:THREE.DoubleSide}));beam.position.y=2.5;markerGroup.add(beam);scene.add(markerGroup);markerGroup.visible=false;
 function showToast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
 function setStats(){$('money').textContent='₹ '+money;$('deliveries').textContent=deliveries;$('speed').textContent=String(Math.round(Math.abs(player.speed)*3.6)).padStart(2,'0')}
-function setOrigin(lat,lon){
- const cart=C.Cartesian3.fromDegrees(lon,lat,0);origin=cart;
+function setOrigin(lat,lon,height=0){
+ const cart=C.Cartesian3.fromDegrees(lon,lat,height);origin=cart;
  enuMatrix=C.Transforms.eastNorthUpToFixedFrame(origin);
  const conv=[1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1];
  viewConvert=C.Matrix4.fromArray(conv);
@@ -146,6 +146,9 @@ async function geocodePlace(query){
  const r=result.results[0],p=r.geometry.location;
  return {lat:p.lat(),lon:p.lng(),label:r.formatted_address};
 }
+async function elevationAt(lat,lon){
+ try{return await new Promise(resolve=>{const service=new google.maps.ElevationService();service.getElevationForLocations({locations:[{lat,lng:lon}]},(results,status)=>resolve(status==='OK'&&results?.[0]?results[0].elevation:0))})}catch{return 0}
+}
 function aimCamera(){
  if(!viewer||!origin)return;
  let ce,cn,cu,te,tn,tu;
@@ -173,8 +176,8 @@ function updateScooter(){
  scooter.rotation.y=-player.heading;
  scooter.visible=true;
 }
-async function activateWorld(lat,lon,label){
- setOrigin(lat,lon);
+async function activateWorld(lat,lon,label,height=0){
+ setOrigin(lat,lon,height);
  aimCamera();
  if(!tileset)await loadTiles(apiKey);
  worldReady=true;running=true;paused=false;$('setup').classList.add('hidden');$('settings').classList.remove('show');
@@ -190,7 +193,8 @@ async function loadAndStart(key){
  try{
   await loadGoogleScript(apiKey);
   const place=await geocodePlace('Ahmedabad, Gujarat, India');
-  await activateWorld(place.lat,place.lon,place.label);
+  const elevation=await elevationAt(place.lat,place.lon);
+  await activateWorld(place.lat,place.lon,place.label,elevation);
  }catch(e){showToast(e.message||'Could not load Google Maps.');$('setup').classList.remove('hidden')}
  finally{$('loadWorld').disabled=false;$('loadWorld').textContent='LOAD REAL WORLD →'}
 }
@@ -203,7 +207,7 @@ $('searchForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!worldReady){showToast('Load the real-world map first.');return}
  const query=$('locationSearch').value.trim();if(!query)return;
  showToast('Searching location…');
- try{const place=await geocodePlace(query);await activateWorld(place.lat,place.lon,place.label)}
+ try{const place=await geocodePlace(query);const elevation=await elevationAt(place.lat,place.lon);await activateWorld(place.lat,place.lon,place.label,elevation)}
  catch(err){showToast(err.message||'Location search failed.')}
 });
 function changeCamera(){camMode=(camMode+1)%2;$('cameraBtn').textContent=camMode?'CAM · FIRST PERSON':'CAM · CHASE';showToast(camMode?'FIRST-PERSON CAMERA':'CHASE CAMERA')}
