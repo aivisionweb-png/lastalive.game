@@ -82,7 +82,7 @@ async function loadRealMapTiles(lat,lon){
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
  const mpp=metersPerPixel(lat,zoom),worldSize=count*size*mpp,centerPx=(center.x-startX)*size,centerPy=(center.y-startY)*size;
  const geo=new THREE.PlaneGeometry(worldSize,worldSize),matMap=new THREE.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false,side:THREE.DoubleSide});
- tex.needsUpdate=true;const plane=new THREE.Mesh(geo,matMap);plane.rotation.x=-Math.PI/2;plane.position.set((worldSize/2-centerPx)*mpp,-.12,(worldSize/2-centerPy)*mpp);plane.receiveShadow=false;world.add(plane);
+ tex.needsUpdate=true;const plane=new THREE.Mesh(geo,matMap);plane.rotation.x=-Math.PI/2;plane.position.set((worldSize/2-centerPx)*mpp,-.12,(centerPy-worldSize/2)*mpp);plane.receiveShadow=false;world.add(plane);
  return {tiles:loaded.filter(Boolean).length,zoom,mpp};
 }
 async function loadWorld(lat,lon,label){
@@ -108,8 +108,39 @@ $('start').onclick=async()=>{const b=$('start');b.disabled=true;b.textContent='L
 addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyC')toggleCam();if(e.code==='KeyF')createMission();if(e.code==='KeyR'){player.x=0;player.z=0;player.heading=0;player.speed=0}if(e.code==='Escape'||e.code==='KeyP'){paused=!paused;toast(paused?'PAUSED':'RESUMED')}if(e.code==='Space')horn()});addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))});document.querySelectorAll('[data-tap]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.tap==='horn')horn();else createMission()}));
 function down(k){return !!(keys[k]||held[k])}
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started&&!paused){const gas=down('KeyW')||down('ArrowUp')||down('gas'),brake=down('KeyS')||down('ArrowDown')||down('brake'),left=down('KeyA')||down('ArrowLeft')||down('left'),right=down('KeyD')||down('ArrowRight')||down('right');if(gas)player.speed+=10*dt;else player.speed-=3.1*dt;if(brake)player.speed-=17*dt;player.speed=THREE.MathUtils.clamp(player.speed,-2.5,17);const steer=(right?1:0)-(left?1:0);player.steer=THREE.MathUtils.damp(player.steer,steer,5,dt);if(mission){updateRoute(dt)}else{player.heading+=player.steer*player.speed*.07*dt;player.x+=Math.sin(player.heading)*player.speed*dt;player.z-=Math.cos(player.heading)*player.speed*dt}stats();$('state').textContent=(mission?'DELIVERY RUN':'FREE ROAM')+' · '+(camMode?'RIDER VIEW':'CHASE VIEW')}
- scooter.position.set(player.x,0,player.z);scooter.rotation.y=player.heading;const h=player.heading;if(camMode===0){const desired=new THREE.Vector3(player.x-Math.sin(h)*10,5.1,player.z+Math.cos(h)*10);camera.position.lerp(desired,.12);camera.lookAt(player.x+Math.sin(h)*3,1.15,player.z-Math.cos(h)*3)}else{const desired=new THREE.Vector3(player.x-Math.sin(h)*.18,1.78,player.z+Math.cos(h)*.28);camera.position.lerp(desired,.35);camera.lookAt(player.x+Math.sin(h)*35,1.7,player.z-Math.cos(h)*35)}renderer.render(scene,camera)}
+function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(started&&!paused){
+  const gas=down('KeyW')||down('ArrowUp')||down('gas'),brake=down('KeyS')||down('ArrowDown')||down('brake');
+  const left=down('KeyA')||down('ArrowLeft')||down('left'),right=down('KeyD')||down('ArrowRight')||down('right');
+  if(gas)player.speed+=9*dt;else player.speed-=2.6*dt;
+  if(brake)player.speed-=15*dt;player.speed=THREE.MathUtils.clamp(player.speed,-3,15);
+  const steer=(right?1:0)-(left?1:0);
+  player.steer=THREE.MathUtils.damp(player.steer,steer,7,dt);
+  if(mission){updateRoute(dt)}else{
+   const turnRate=player.speed>=0?1:-1;
+   player.heading+=player.steer*turnRate*Math.min(Math.abs(player.speed),9)*.095*dt;
+   player.x+=Math.sin(player.heading)*player.speed*dt;
+   player.z-=Math.cos(player.heading)*player.speed*dt;
+  }
+  stats();$('state').textContent=(mission?'DELIVERY RUN':'FREE ROAM')+' · '+(camMode?'FIRST-PERSON':'CHASE VIEW');
+ }
+ scooter.position.set(player.x,0,player.z);
+ scooter.rotation.y=-player.heading;
+ scooter.rotation.z=-player.steer*.10*Math.min(1,Math.abs(player.speed)/5);
+ const h=player.heading;
+ if(camMode===0){
+  const desired=new THREE.Vector3(player.x-Math.sin(h)*9,4.4,player.z+Math.cos(h)*9);
+  camera.position.lerp(desired,.14);
+  camera.lookAt(player.x+Math.sin(h)*2,1.25,player.z-Math.cos(h)*2);
+ }else{
+  // Camera sits just ahead of the rider's helmet, looking forward along the scooter's nose.
+  const eye=scooter.localToWorld(new THREE.Vector3(0,2.34,-.34));
+  const look=scooter.localToWorld(new THREE.Vector3(0,2.28,-32));
+  camera.position.copy(eye);camera.lookAt(look);
+ }
+ renderer.render(scene,camera);
+}
 requestAnimationFrame(animate);
 window.addEventListener('error',e=>{const b=$('start');if(b){b.disabled=false;b.textContent='RETRY 3D WORLD →'}toast('GAME ERROR: '+(e.message||'Check internet / browser WebGL support'))});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
