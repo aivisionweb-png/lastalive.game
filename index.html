@@ -127,5 +127,4 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
 requestAnimationFrame(animate);
 window.addEventListener('error',e=>{const b=$('start');if(b){b.disabled=false;b.textContent='RETRY 3D WORLD →'}toast('GAME ERROR: '+(e.message||'Check internet / browser WebGL support'))});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-})();
 </script></body></html>
