@@ -14,7 +14,7 @@
 .speed{font-size:clamp(42px,7vw,70px);font-weight:800;letter-spacing:-4px;line-height:.8;text-shadow:0 2px 14px #000}.speed small{font:10px 'DM Mono';letter-spacing:2px;color:#fff}
 .state{font:9px 'DM Mono';letter-spacing:1.5px;color:#fff;margin-top:10px;text-shadow:0 2px 8px #000}
 .stats{display:flex;gap:7px}.stat{background:#171912e8;border:1px solid var(--line);padding:8px 11px;min-width:82px}.stat small{display:block;font:8px 'DM Mono';color:#b8b09e;letter-spacing:1px}.stat b{font-size:15px}
-#toast{position:fixed;z-index:9;left:50%;top:78px;transform:translateX(-50%);background:#171912ed;border:1px solid #ffffff45;padding:10px 15px;font:10px 'DM Mono';letter-spacing:1px;display:none;max-width:90vw;text-align:center}#toast.show{display:block}
+#toast{position:fixed;z-index:20;left:50%;top:78px;transform:translateX(-50%);background:#171912ed;border:1px solid #ffffff45;padding:10px 15px;font:10px 'DM Mono';letter-spacing:1px;display:none;max-width:90vw;text-align:center}#toast.show{display:block}
 #mission{position:fixed;z-index:5;left:16px;top:80px;width:min(260px,55vw);padding:11px 13px;background:#171912e8;border:1px solid var(--line);display:none}#mission.show{display:block}.eyebrow{font:9px 'DM Mono';letter-spacing:2px;color:var(--lime)}#mission strong{display:block;font-size:13px;margin-top:5px}#mission p{font-size:10px;line-height:1.45;color:#c7bea9;margin:4px 0 0}
 #mini{position:fixed;z-index:4;right:16px;bottom:105px;width:190px;height:135px;border:2px solid #fff9;border-radius:5px;box-shadow:0 5px 22px #0007;overflow:hidden;background:#e9e3d8}#mini img{width:100%;height:100%;object-fit:cover}#mini .mini-label{position:absolute;left:5px;bottom:5px;background:#171912dc;padding:4px 6px;font:8px 'DM Mono'}
 #touch{display:none;position:fixed;z-index:6;inset:0;pointer-events:none}.pad{position:absolute;bottom:20px;width:60px;height:60px;border-radius:50%;background:#171912e8;border:1px solid #ffffff80;color:white;pointer-events:auto;font:10px 'DM Mono';touch-action:none}.left{left:15px}.rightkey{left:82px}.brake{right:88px}.gas{right:14px;width:70px;height:70px}.horn{right:14px;bottom:100px}.job{right:88px;bottom:100px}
@@ -35,6 +35,7 @@
 <script>
 
 const $=id=>document.getElementById(id);
+if(!window.THREE){$('state').textContent='3D ENGINE FAILED TO LOAD';$('start').textContent='RELOAD PAGE';$('start').onclick=()=>location.reload();throw new Error('Three.js CDN unavailable');}
 const START={lat:23.083792,lon:72.517408,label:'New Vasna, Ahmedabad, Gujarat'};
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc0d0);scene.fog=new THREE.Fog(0x9fc0d0,180,850);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1800);
@@ -68,7 +69,45 @@ function addBuilding(coords,tags){if(coords.length<4)return;const pts=coords.map
 function addTree(lat,lon){const [x,z]=project(lat,lon),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.8,7),mat(0x71523a));trunk.position.set(x,.9,z);trunk.castShadow=true;world.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),materials.tree);crown.position.set(x,2.35,z);crown.scale.set(1,1.2,1);crown.castShadow=true;world.add(crown)}
 async function fetchOSM(lat,lon){const south=lat-.0045,north=lat+.0045,west=lon-.0055,east=lon+.0055;const q='[out:json][timeout:18];(way["highway"]('+south+','+west+','+north+','+east+');way["building"]('+south+','+west+','+north+','+east+');node["natural"="tree"]('+south+','+west+','+north+','+east+'););out geom;';const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];let error;for(const endpoint of endpoints){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);try{const res=await fetch(endpoint,{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q)});if(!res.ok)throw new Error('Map server busy ('+res.status+'). Trying backup…');const data=await res.json();clearTimeout(timer);return data.elements||[]}catch(e){error=e}finally{clearTimeout(timer)}}throw new Error('OpenStreetMap data server did not respond. Please press RETRY in 10 seconds.')}
 function makeGround(){const g=new THREE.PlaneGeometry(1600,1600);const m=new THREE.Mesh(g,materials.ground);m.rotation.x=-Math.PI/2;m.position.y=-.08;m.receiveShadow=true;world.add(m)}
-async function loadWorld(lat,lon,label){$('state').textContent='DOWNLOADING 3D STREET DATA…';toast('DOWNLOADING MAP DATA · PLEASE WAIT');origin={lat,lon,label};worldScale.cos=Math.cos(lat*Math.PI/180);clearWorld();makeGround();player.x=0;player.z=0;player.heading=0;player.speed=0;mission=null;routePoints=[];$('mission').classList.remove('show');scooter.position.set(0,0,0);scooter.rotation.y=0;const elements=await fetchOSM(lat,lon);let roads=0,buildings=0,trees=0;for(const el of elements){if(el.type==='way'&&el.tags?.highway&&el.geometry){const t=el.tags.highway;const major=['primary','secondary','tertiary','trunk','residential'].includes(t);const width=Number(el.tags.width)||(['primary','secondary','tertiary'].includes(t)?8:['residential','unclassified','service'].includes(t)?5.2:3.2);addRoad(el.geometry.map(p=>[p.lon,p.lat]),width,major?'major':'local');roads++}else if(el.type==='way'&&el.tags?.building&&el.geometry){addBuilding(el.geometry.map(p=>[p.lon,p.lat]),el.tags);buildings++}else if(el.type==='node'&&el.tags?.natural==='tree'){addTree(el.lat,el.lon);trees++}}if(roads===0)throw new Error('No mapped roads found for this location. Try a nearby landmark.');$('locationSearch').value=label;$('state').textContent=label.toUpperCase()+' · 3D';$('miniImg').src='https://staticmap.openstreetmap.de/staticmap.php?center='+lat+','+lon+'&zoom=16&size=380x270&maptype=mapnik';$('welcome').style.display='none';started=true;camera.position.set(0,8,15);camera.lookAt(0,0,0);toast('3D WORLD READY · '+roads+' ROADS · '+buildings+' BUILDINGS');}
+function addFallbackCity(){
+ makeGround();
+ const roadMat=materials.road,sideMat=materials.side;
+ for(let k=-3;k<=3;k++){
+  const z=k*78, x=k*78;
+  const a=new THREE.Mesh(new THREE.BoxGeometry(900,.08,12),roadMat);a.position.set(0,.015,z);a.receiveShadow=true;world.add(a);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(12,.08,900),roadMat);b.position.set(x,.016,0);b.receiveShadow=true;world.add(b);
+  for(const s of [-1,1]){const curb1=new THREE.Mesh(new THREE.BoxGeometry(900,.16,1.2),sideMat);curb1.position.set(0,.08,z+s*7);world.add(curb1);const curb2=new THREE.Mesh(new THREE.BoxGeometry(1.2,.16,900),sideMat);curb2.position.set(x+s*7,.08,0);world.add(curb2)}
+ }
+ for(let gx=-3;gx<3;gx++)for(let gz=-3;gz<3;gz++){
+  const cx=gx*78+39,cz=gz*78+39;
+  for(let n=0;n<5;n++){
+   const w=9+Math.random()*13,d=9+Math.random()*13;
+   const bx=cx+(Math.random()-.5)*42,bz=cz+(Math.random()-.5)*42;
+   const height=5+Math.random()*19;
+   const building=new THREE.Mesh(new THREE.BoxGeometry(w,height,d),materials.building[Math.floor(Math.random()*materials.building.length)]);
+   building.position.set(bx,height/2,bz);building.castShadow=true;building.receiveShadow=true;world.add(building);
+   const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.25,d*.92),materials.roof);roof.position.set(bx,height+.12,bz);world.add(roof);
+  }
+ }
+ for(let i=0;i<55;i++){const x=(Math.random()-.5)*560,z=(Math.random()-.5)*560;addTree(origin.lat-z/111320,origin.lon+x/(111320*worldScale.cos))}
+}
+async function loadWorld(lat,lon,label){
+ origin={lat,lon,label};worldScale.cos=Math.cos(lat*Math.PI/180);
+ clearWorld();player.x=0;player.z=0;player.heading=0;player.speed=0;player.steer=0;mission=null;routePoints=[];routeIndex=0;routeProgress=0;$('mission').classList.remove('show');
+ scooter.position.set(0,0,0);scooter.rotation.y=0;
+ // Launch a playable local 3D scene immediately; map data is an enhancement, not a startup dependency.
+ addFallbackCity();started=true;$('welcome').style.display='none';$('locationSearch').value=label;
+ $('state').textContent=label.toUpperCase()+' · 3D LOCAL WORLD';camera.position.set(0,8,15);camera.lookAt(0,0,0);
+ $('miniImg').src='https://staticmap.openstreetmap.de/staticmap.php?center='+lat+','+lon+'&zoom=16&size=380x270&maptype=mapnik';
+ toast('3D RIDE STARTED · LOADING REAL STREET DATA…');
+ try{
+  const elements=await fetchOSM(lat,lon);const osmObjects=[];let roads=0,buildings=0,trees=0;
+  // Keep fallback until OSM data has been validated, then replace it atomically.
+  for(const el of elements){if(el.type==='way'&&el.tags?.highway&&el.geometry){const t=el.tags.highway;const major=['primary','secondary','tertiary','trunk','residential'].includes(t);const width=Number(el.tags.width)||(['primary','secondary','tertiary'].includes(t)?8:['residential','unclassified','service'].includes(t)?5.2:3.2);osmObjects.push(()=>addRoad(el.geometry.map(p=>[p.lon,p.lat]),width,major?'major':'local'));roads++}else if(el.type==='way'&&el.tags?.building&&el.geometry){osmObjects.push(()=>addBuilding(el.geometry.map(p=>[p.lon,p.lat]),el.tags));buildings++}else if(el.type==='node'&&el.tags?.natural==='tree'){osmObjects.push(()=>addTree(el.lat,el.lon));trees++}}
+  if(roads>0){clearWorld();makeGround();for(const add of osmObjects)add();$('state').textContent=label.toUpperCase()+' · OSM 3D';toast('REAL MAP LOADED · '+roads+' ROADS · '+buildings+' BUILDINGS')}
+  else toast('3D CITY READY · USING LOCAL FALLBACK MAP');
+ }catch(e){console.warn('OSM enhancement unavailable:',e);toast('3D CITY READY · REAL MAP SERVER UNAVAILABLE')}
+}
 function bearing(a,b){const r=x=>x*Math.PI/180,la1=r(a.lat),la2=r(b.lat),dl=r(b.lon-a.lon);return Math.atan2(Math.sin(dl)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl))}
 function dist(a,b){const [x,z]=project(a.lat,a.lon),[u,v]=project(b.lat,b.lon);return Math.hypot(u-x,v-z)}
 async function search(q){const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q);const res=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'en'}});if(!res.ok)throw new Error('Place search busy. Try again shortly.');const data=await res.json();if(!data.length)throw new Error('Place not found. Try a nearby landmark or full address.');return {lat:+data[0].lat,lon:+data[0].lon,label:data[0].display_name.split(',').slice(0,3).join(',')}}
@@ -79,7 +118,7 @@ function horn(){toast('PON PON! RASTA DO!')}
 function toggleCam(){camMode=(camMode+1)%2;$('cameraBtn').textContent=camMode?'CAM · FIRST PERSON':'CAM · CHASE';toast(camMode?'FIRST-PERSON CAMERA':'CHASE CAMERA')}
 $('cameraBtn').onclick=toggleCam;$('recenterBtn').onclick=()=>{player.x=0;player.z=0;player.speed=0;toast('RIDE RESET TO SPAWN')};
 $('searchForm').addEventListener('submit',async e=>{e.preventDefault();$('searchBtn').disabled=true;try{const p=await search($('locationSearch').value.trim());await loadWorld(p.lat,p.lon,p.label)}catch(err){toast(err.message||'Could not load that place')}finally{$('searchBtn').disabled=false}});
-$('start').onclick=async()=>{const b=$('start');b.disabled=true;b.textContent='LOADING YOUR CITY…';try{await loadWorld(START.lat,START.lon,START.label)}catch(e){toast(e.message||'Map data could not load');$('state').textContent='MAP LOAD FAILED · RETRY';b.disabled=false;b.textContent='RETRY 3D WORLD →'}};
+$('start').onclick=async()=>{const b=$('start');b.disabled=true;b.textContent='LOADING YOUR CITY…';try{await loadWorld(START.lat,START.lon,START.label)}catch(e){toast(e.message||'Could not start 3D world');$('state').textContent='START FAILED · RETRY';b.disabled=false;b.textContent='RETRY 3D WORLD →'}};
 addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyC')toggleCam();if(e.code==='KeyF')createMission();if(e.code==='KeyR'){player.x=0;player.z=0;player.heading=0;player.speed=0}if(e.code==='Escape'||e.code==='KeyP'){paused=!paused;toast(paused?'PAUSED':'RESUMED')}if(e.code==='Space')horn()});addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))});document.querySelectorAll('[data-tap]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.tap==='horn')horn();else createMission()}));
 function down(k){return !!(keys[k]||held[k])}
