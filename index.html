@@ -83,7 +83,7 @@ async function loadRealMapTiles(lat,lon){
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(tileMeters,tileMeters),material);mesh.rotation.x=-Math.PI/2;
     mesh.position.set((x+.5-center.x)*tileMeters,.025,(y+.5-center.y)*tileMeters);world.add(mesh);resolve(true);
    }catch(err){console.error(err);resolve(false)}};
-   img.onerror=()=>resolve(false);img.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png';
+   img.onerror=()=>{const fallback=new Image();fallback.crossOrigin='anonymous';fallback.onload=()=>{try{const texture=new THREE.Texture(fallback);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();texture.needsUpdate=true;const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false,side:THREE.DoubleSide});const mesh=new THREE.Mesh(new THREE.PlaneGeometry(tileMeters,tileMeters),material);mesh.rotation.x=-Math.PI/2;mesh.position.set((x+.5-center.x)*tileMeters,.06,(y+.5-center.y)*tileMeters);world.add(mesh);resolve(true)}catch(err){console.error(err);resolve(false)}};fallback.onerror=()=>resolve(false);fallback.src='https://'+['a','b','c','d'][(tx+ty)%4]+'.basemaps.cartocdn.com/rastertiles/voyager/'+zoom+'/'+x+'/'+y+'.png'};img.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png';
   }));
  }
  const loaded=await Promise.all(jobs),n=loaded.filter(Boolean).length;
@@ -146,9 +146,9 @@ function animate(now){
  scooter.rotation.z=-player.steer*.10*Math.min(1,Math.abs(player.speed)/5);
  const h=player.heading;
  if(camMode===0){
-  const desired=new THREE.Vector3(player.x-Math.sin(h)*11,11.5,player.z+Math.cos(h)*11);
-  camera.position.lerp(desired,.16);
-  camera.lookAt(player.x+Math.sin(h)*3,.15,player.z-Math.cos(h)*3);
+  const desired=new THREE.Vector3(player.x-Math.sin(h)*13,24,player.z+Math.cos(h)*13);
+  camera.position.lerp(desired,.12);
+  camera.lookAt(player.x+Math.sin(h)*2,.1,player.z-Math.cos(h)*2);
  }else{
   // Camera sits just ahead of the rider's helmet, looking forward along the scooter's nose.
   const eye=scooter.localToWorld(new THREE.Vector3(0,2.34,-.34));
