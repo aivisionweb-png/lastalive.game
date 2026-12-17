@@ -37,7 +37,7 @@
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('state').textContent='3D ENGINE FAILED TO LOAD';$('start').textContent='RELOAD PAGE';$('start').onclick=()=>location.reload();throw new Error('Three.js CDN unavailable');}
 const START={lat:23.083792,lon:72.517408,label:'New Vasna, Ahmedabad, Gujarat'};
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc0d0);scene.fog=new THREE.Fog(0x9fc0d0,180,850);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc0d0);scene.fog=new THREE.Fog(0x9fc0d0,450,1400);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('world').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x82745e,2.1));const sun=new THREE.DirectionalLight(0xffe2bd,2.6);sun.position.set(-120,190,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-250;sun.shadow.camera.right=250;sun.shadow.camera.top=250;sun.shadow.camera.bottom=-250;scene.add(sun);
@@ -78,11 +78,11 @@ async function loadRealMapTiles(lat,lon){
   const x=startX+tx,y=startY+ty;
   jobs.push(new Promise(resolve=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{ctx.drawImage(img,tx*size,ty*size,size,size);resolve(true)};img.onerror=()=>resolve(false);img.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png'}));
  }
- const loaded=await Promise.all(jobs);if(loaded.filter(Boolean).length<8)throw new Error('Street map tiles could not load. Check internet or try again.');
+ const loaded=await Promise.all(jobs);if(loaded.filter(Boolean).length<8)throw new Error('Only '+loaded.filter(Boolean).length+'/16 map tiles loaded. Check internet or retry.');
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
  const mpp=metersPerPixel(lat,zoom),worldSize=count*size*mpp,centerPx=(center.x-startX)*size,centerPy=(center.y-startY)*size;
- const geo=new THREE.PlaneGeometry(worldSize,worldSize),matMap=new THREE.MeshBasicMaterial({map:tex});
- const plane=new THREE.Mesh(geo,matMap);plane.rotation.x=-Math.PI/2;plane.position.set((worldSize/2-centerPx)*mpp,0,(centerPy-worldSize/2)*mpp);plane.receiveShadow=true;world.add(plane);
+ const geo=new THREE.PlaneGeometry(worldSize,worldSize),matMap=new THREE.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false,side:THREE.DoubleSide});
+ tex.needsUpdate=true;const plane=new THREE.Mesh(geo,matMap);plane.rotation.x=-Math.PI/2;plane.position.set((worldSize/2-centerPx)*mpp,-.12,(worldSize/2-centerPy)*mpp);plane.receiveShadow=false;world.add(plane);
  return {tiles:loaded.filter(Boolean).length,zoom,mpp};
 }
 async function loadWorld(lat,lon,label){
