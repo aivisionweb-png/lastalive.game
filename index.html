@@ -71,7 +71,7 @@ async function fetchOSM(lat,lon){const south=lat-.0045,north=lat+.0045,west=lon-
 function tileXY(lat,lon,z){const n=2**z,x=(lon+180)/360*n,latRad=lat*Math.PI/180,y=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n;return {x,y}}
 function metersPerPixel(lat,z){return 156543.03392*Math.cos(lat*Math.PI/180)/(2**z)}
 async function loadRealMapTiles(lat,lon){
- const zoom=17,size=256,count=4,center=tileXY(lat,lon,zoom),cx=Math.floor(center.x),cy=Math.floor(center.y),startX=cx-1,startY=cy-1;
+ const zoom=18,size=256,count=4,center=tileXY(lat,lon,zoom),cx=Math.floor(center.x),cy=Math.floor(center.y),startX=cx-1,startY=cy-1;
  const mpp=metersPerPixel(lat,zoom),tileMeters=size*mpp,jobs=[];
  for(let ty=0;ty<count;ty++)for(let tx=0;tx<count;tx++){
   const x=startX+tx,y=startY+ty;
@@ -146,9 +146,9 @@ function animate(now){
  scooter.rotation.z=-player.steer*.10*Math.min(1,Math.abs(player.speed)/5);
  const h=player.heading;
  if(camMode===0){
-  const desired=new THREE.Vector3(player.x-Math.sin(h)*9,4.4,player.z+Math.cos(h)*9);
-  camera.position.lerp(desired,.14);
-  camera.lookAt(player.x+Math.sin(h)*2,1.25,player.z-Math.cos(h)*2);
+  const desired=new THREE.Vector3(player.x-Math.sin(h)*11,11.5,player.z+Math.cos(h)*11);
+  camera.position.lerp(desired,.16);
+  camera.lookAt(player.x+Math.sin(h)*3,.15,player.z-Math.cos(h)*3);
  }else{
   // Camera sits just ahead of the rider's helmet, looking forward along the scooter's nose.
   const eye=scooter.localToWorld(new THREE.Vector3(0,2.34,-.34));
