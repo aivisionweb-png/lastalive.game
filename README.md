@@ -31,3 +31,16 @@ The 3D scene uses simplified road ribbons and extruded building footprints; it i
 ## Current limitations
 
 Free-roam steering is currently unconstrained and is not yet snapped to the road network. Delivery missions follow returned road-route geometry. Vehicle/building collision, traffic AI, pedestrians, detailed vehicle physics and full road markings are not implemented. The first-person camera is a basic rider-height view.
+
+
+## LAST ALIVE — Battle Royale prototype
+
+A separate playable 3D battle-royale prototype is available at [`/battle-royale.html`](./battle-royale.html). It uses Three.js from a CDN and includes a procedurally generated island, grass/trees/rocks, first-person rifle controls, enemy bots, hit effects, a shrinking safe zone, health/armour/ammo HUD and minimap. The original GALI GALI experience in `index.html` is preserved unchanged.
+
+### Battle Royale controls
+
+- WASD: move; Shift: sprint; Space: jump
+- Mouse: aim; left click: fire; R: reload
+- Mobile: on-screen joystick, fire, jump and reload controls
+
+This is a single-player prototype with local bot AI, not online multiplayer. No production deployment is performed by this repository change.
