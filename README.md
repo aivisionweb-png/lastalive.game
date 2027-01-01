@@ -43,7 +43,7 @@ A separate playable 3D battle-royale prototype is available at [`/battle-royale.
 - Mouse: aim; left click: fire; R: reload
 - Mobile: on-screen joystick, fire, jump and reload controls
 
-This is a single-player prototype with local bot AI, not online multiplayer. No production deployment is performed by this repository change.
+This is a single-player prototype with local bot AI, not online multiplayer. The initial prototype is merged to `main` and has a Vercel production deployment; subsequent performance and mobile-control refinements are proposed separately in draft PR #2.
 
 ### Prototype QA update
 
