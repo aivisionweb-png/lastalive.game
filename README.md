@@ -44,3 +44,11 @@ A separate playable 3D battle-royale prototype is available at [`/battle-royale.
 - Mobile: on-screen joystick, fire, jump and reload controls
 
 This is a single-player prototype with local bot AI, not online multiplayer. No production deployment is performed by this repository change.
+
+### Prototype QA update
+
+- Foliage and rocks use instanced meshes to reduce draw calls; grass density is tuned down for lighter devices.
+- Player collision now checks placed trees, rocks and live bots; bot limbs animate while moving.
+- Mobile supports swipe-to-aim, joystick movement, hold-to-fire, jump and reload; ammo reserve updates in the HUD.
+- Verified with `node --check` and Playwright Chromium on a local static server: desktop start/canvas/fire/reload and mobile controls/fire/reload passed with no page or console errors.
+- Vercel branch preview deployment reached `READY`. The preview has Vercel Deployment Protection, so unauthenticated browser automation is redirected to login; no protection settings were changed.
